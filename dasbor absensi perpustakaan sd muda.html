@@ -1,0 +1,2425 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dasbor Absen Kunjungan Perpustakaan SD</title>
+  <!-- Tailwind CSS CDN untuk tata letak responsif cepat (HP, Laptop/PC, IFP) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ==========================================================================
+       SISTEM DESAIN NO-SCROLL KIOSK (100dvh UNTUK LAPTOP/PC & IFP)
+       ========================================================================== */
+    :root {
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --secondary: #10b981;
+      --accent: #f59e0b;
+      --bg-page: #eef6ff;
+      --surface: #ffffff;
+      --text-main: #1e293b;
+      --text-muted: #64748b;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg-page);
+      background-image:
+        radial-gradient(#bfdbfe 1.25px, transparent 1.25px),
+        radial-gradient(#fde68a 1.25px, #eef6ff 1.25px);
+      background-size: 32px 32px;
+      background-position: 0 0, 16px 16px;
+      color: var(--text-main);
+      margin: 0;
+      padding: 0;
+    }
+
+    /* Scrollbar internal ramping hanya untuk area daftar/tabel */
+    .thin-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .thin-scroll::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 999px;
+    }
+    .thin-scroll::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 999px;
+    }
+    .thin-scroll::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+
+    /* Animasi Transisi Panel Tab */
+    .tab-panel {
+      display: none;
+      animation: fadeSlideIn 0.2s ease-out;
+    }
+    .tab-panel.active {
+      display: flex;
+      flex-direction: column;
+    }
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Animasi Pop-Up Poin Reward Melayang */
+    @keyframes floatReward {
+      0% { opacity: 0; transform: translate(-50%, 16px) scale(0.85); }
+      15% { opacity: 1; transform: translate(-50%, 0) scale(1.06); }
+      28% { transform: translate(-50%, -3px) scale(1); }
+      82% { opacity: 1; transform: translate(-50%, -14px) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -36px) scale(0.95); }
+    }
+    .reward-burst {
+      animation: floatReward 2.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Animasi Karakter Anak Muslim Ceria (Mengayun Halus, Membaca & Bintang Berkilau) */
+    @keyframes muslimKidFloat {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-4px) rotate(1.5deg); }
+    }
+    @keyframes muslimKidWave {
+      0%, 100% { transform: rotate(0deg); }
+      35% { transform: rotate(-12deg); }
+      70% { transform: rotate(10deg); }
+    }
+    @keyframes bookPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.04); }
+    }
+    @keyframes starTwinkle {
+      0%, 100% { opacity: 0.45; transform: scale(0.85); }
+      50% { opacity: 1; transform: scale(1.2); }
+    }
+    .anim-kid-float {
+      animation: muslimKidFloat 3.2s ease-in-out infinite;
+    }
+    .anim-kid-float-delay {
+      animation: muslimKidFloat 3.2s ease-in-out 1.4s infinite;
+    }
+    .anim-kid-wave {
+      transform-origin: 75% 75%;
+      animation: muslimKidWave 2.6s ease-in-out infinite;
+    }
+    .anim-book-pulse {
+      transform-origin: center;
+      animation: bookPulse 2.8s ease-in-out infinite;
+    }
+    .anim-star-twinkle {
+      transform-origin: center;
+      animation: starTwinkle 2.2s ease-in-out infinite;
+    }
+
+    /* Tombol Tingkat Kelas (Langkah A) */
+    .grade-pill {
+      transition: all 0.14s ease;
+      border: 2px solid #e2e8f0;
+      user-select: none;
+    }
+    .grade-pill:hover {
+      border-color: #93c5fd;
+      background-color: #f8fafc;
+    }
+    .grade-pill:active {
+      transform: scale(0.96);
+    }
+    .grade-pill.selected {
+      background: linear-gradient(135deg, #2563eb 0%, #4f46e5 100%);
+      border-color: #1d4ed8;
+      color: #ffffff;
+      box-shadow: 0 3px 10px rgba(37, 99, 235, 0.25);
+    }
+
+    /* Tombol Rombel Spesifik (Langkah B) */
+    .rombel-pill {
+      transition: all 0.14s ease;
+      border: 2px solid #cbd5e1;
+      user-select: none;
+    }
+    .rombel-pill:hover {
+      border-color: #60a5fa;
+      background-color: #eff6ff;
+    }
+    .rombel-pill:active {
+      transform: scale(0.96);
+    }
+    .rombel-pill.selected {
+      background: linear-gradient(135deg, #059669 0%, #0d9488 100%);
+      border-color: #047857;
+      color: #ffffff;
+      box-shadow: 0 3px 10px rgba(16, 185, 129, 0.28);
+    }
+
+    /* Kartu Tujuan Kunjungan Berhadiah Poin */
+    .purpose-card {
+      transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+      border: 2px solid #e2e8f0;
+      user-select: none;
+    }
+    .purpose-card:hover {
+      border-color: #93c5fd;
+      background-color: #f8fafc;
+    }
+    .purpose-card:active {
+      transform: scale(0.98);
+    }
+    .purpose-card.selected {
+      border-color: var(--primary);
+      background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.16);
+    }
+    .purpose-card.selected .purpose-check {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    /* Gaya Tabel Spreadsheet Interaktif */
+    .spreadsheet-table {
+      border-collapse: separate;
+      border-spacing: 0;
+      width: 100%;
+    }
+    .spreadsheet-table th,
+    .spreadsheet-table td {
+      border-right: 1px solid #cbd5e1;
+      border-bottom: 1px solid #cbd5e1;
+    }
+    .spreadsheet-table th:first-child,
+    .spreadsheet-table td:first-child {
+      border-left: 1px solid #cbd5e1;
+    }
+    .spreadsheet-table thead tr:first-child th {
+      border-top: 1px solid #cbd5e1;
+    }
+    .spreadsheet-table tbody tr:nth-child(even) {
+      background-color: #f8fafc;
+    }
+    .spreadsheet-table tbody tr:hover {
+      background-color: #eff6ff;
+    }
+
+    /* Animasi Bar Grafik */
+    .bar-fill {
+      transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Inline Edit Nama Perpustakaan */
+    .editable-title {
+      border-bottom: 2px dashed rgba(255, 255, 255, 0.55);
+      cursor: pointer;
+      transition: background-color 0.2s;
+      padding: 1px 6px;
+      border-radius: 6px;
+    }
+    .editable-title:hover {
+      background-color: rgba(255, 255, 255, 0.16);
+    }
+
+    /* Toast Notifikasi */
+    #toast-container {
+      position: fixed;
+      bottom: 16px;
+      right: 16px;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: 92vw;
+    }
+
+    /* ==========================================================================
+       ATURAN CETAK / PRINT STYLESHEET (@media print)
+       ========================================================================== */
+    @media print {
+      html, body {
+        height: auto !important;
+        overflow: visible !important;
+        background: #ffffff !important;
+        color: #000000 !important;
+        font-size: 11pt;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .print-only {
+        display: block !important;
+      }
+      .print-container {
+        height: auto !important;
+        overflow: visible !important;
+        box-shadow: none !important;
+        border: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+      }
+      .tab-panel {
+        display: none !important;
+      }
+      #tab-spreadsheet {
+        display: block !important;
+        height: auto !important;
+        overflow: visible !important;
+      }
+      .spreadsheet-scroll-wrap {
+        overflow: visible !important;
+        max-height: none !important;
+        height: auto !important;
+      }
+      table, .spreadsheet-table {
+        width: 100% !important;
+        border-collapse: collapse !important;
+      }
+      th, td {
+        border: 1px solid #334155 !important;
+        padding: 6px 8px !important;
+        color: #000000 !important;
+      }
+      thead, tfoot {
+        background-color: #f1f5f9 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-blue-200 selection:text-blue-900 min-h-screen lg:h-[100dvh] lg:overflow-hidden flex flex-col">
+
+  <!-- ========================================================================
+       BANNER ANIMASI REWARD POIN SAAT SISWA BERHASIL ABSEN
+       ======================================================================== -->
+  <div id="reward-celebration-layer" class="fixed inset-0 pointer-events-none z-50 overflow-hidden"></div>
+
+  <!-- ========================================================================
+       HEADER UTAMA RINGKAS (NO-SCROLL KIOSK HEADER + MASKOT ANAK MUSLIM)
+       ======================================================================== -->
+  <header class="bg-gradient-to-r from-emerald-700 via-teal-600 to-blue-700 text-white shadow-md shrink-0 no-print">
+    <div class="max-w-[1440px] mx-auto px-3 sm:px-5 py-2 sm:py-2.5">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2">
+        
+        <!-- Kiri: Maskot SVG Anak Muslim Membaca + Identitas Perpustakaan -->
+        <div class="flex items-center justify-between lg:justify-start gap-2.5">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <!-- Ilustrasi SVG Anak Muslim Ceria (Siswa Berpeci & Siswi Berhijab) -->
+            <div class="w-12 h-11 sm:w-14 sm:h-12 rounded-2xl bg-white/15 backdrop-blur-sm border border-amber-300/40 flex items-center justify-center shrink-0 overflow-hidden shadow-inner">
+              <svg viewBox="0 0 96 76" class="w-full h-full" aria-label="Ilustrasi Anak Muslim Membaca">
+                <!-- Bintang & Bulan Sabit Islami -->
+                <path d="M48 6 C45 9 45 14 48 17 C43 16 40 12 42 7 C43 5 46 5 48 6 Z" fill="#fde047" class="anim-star-twinkle"/>
+                <circle cx="14" cy="14" r="2" fill="#fef08a" class="anim-star-twinkle"/>
+                <circle cx="82" cy="13" r="2" fill="#fef08a" class="anim-star-twinkle"/>
+                <!-- Siswa Laki-laki Berpeci (Kiri) -->
+                <g class="anim-kid-float">
+                  <circle cx="29" cy="36" r="11.5" fill="#fed7aa"/>
+                  <!-- Peci Hitam dengan Aksen Emas -->
+                  <path d="M18 32 Q18 21 29 21 Q40 21 40 32 Z" fill="#1e293b"/>
+                  <rect x="18" y="30" width="22" height="2.2" rx="1" fill="#fbbf24"/>
+                  <!-- Mata & Senyum Ceria -->
+                  <circle cx="25.5" cy="36" r="1.5" fill="#1e293b"/>
+                  <circle cx="32.5" cy="36" r="1.5" fill="#1e293b"/>
+                  <path d="M26 40.5 Q29 43.5 32 40.5" stroke="#9a3412" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+                  <!-- Baju Koko Putih-Hijau -->
+                  <path d="M16 62 C16 50 42 50 42 62 Z" fill="#ffffff"/>
+                  <path d="M27 51 L31 51 L31 62 L27 62 Z" fill="#10b981"/>
+                </g>
+                <!-- Siswi Perempuan Berhijab (Kanan) -->
+                <g class="anim-kid-float-delay">
+                  <!-- Hijab Pink/Ungu Lembut -->
+                  <path d="M53 38 C53 22 81 22 81 38 L83 61 L51 61 Z" fill="#f472b6"/>
+                  <circle cx="67" cy="36" r="10.5" fill="#fed7aa"/>
+                  <!-- Mata & Senyum Ceria -->
+                  <circle cx="63.5" cy="36" r="1.5" fill="#1e293b"/>
+                  <circle cx="70.5" cy="36" r="1.5" fill="#1e293b"/>
+                  <path d="M64 40.5 Q67 43.5 70 40.5" stroke="#9a3412" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+                  <!-- Pita Bunga Hijab -->
+                  <circle cx="76" cy="27" r="2.8" fill="#fde047"/>
+                </g>
+                <!-- Buku Terbuka Bersama di Tengah -->
+                <g class="anim-book-pulse">
+                  <path d="M24 55 L48 59 L48 71 L24 67 Z" fill="#38bdf8" stroke="#ffffff" stroke-width="1.3"/>
+                  <path d="M72 55 L48 59 L48 71 L72 67 Z" fill="#0ea5e9" stroke="#ffffff" stroke-width="1.3"/>
+                </g>
+              </svg>
+            </div>
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <h1 id="library-name-display" 
+                    onclick="App.editLibraryName()" 
+                    title="Klik untuk mengubah nama perpustakaan"
+                    class="text-base sm:text-xl font-black tracking-tight editable-title truncate">
+                  Perpustakaan Ceria SD Negeri 01
+                </h1>
+                <button onclick="App.editLibraryName()" 
+                        title="Ubah Nama Perpustakaan"
+                        class="p-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-emerald-100 transition cursor-pointer shrink-0"
+                        aria-label="Edit nama perpustakaan">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+                  </svg>
+                </button>
+              </div>
+              <p class="text-[11px] sm:text-xs text-emerald-100 truncate">
+                Assalamu'alaikum! Yuk Isi Absen, Kumpulkan Poin &amp; Jadilah Bintang Literasi!
+              </p>
+            </div>
+          </div>
+
+          <!-- Tombol Suara di Mobile -->
+          <button onclick="App.toggleSound()" 
+                  class="lg:hidden flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-amber-400/25 border border-amber-300/40 text-amber-200 font-bold text-xs shrink-0 cursor-pointer">
+            <span class="sound-icon-sync">🔊</span>
+          </button>
+        </div>
+
+        <!-- Tengah: Navigasi Tab Utama -->
+        <nav class="grid grid-cols-4 lg:flex items-center gap-1.5 sm:gap-2" aria-label="Navigasi Dasbor">
+          <button onclick="App.switchTab('tab-checkin')" id="btn-tab-checkin"
+                  class="tab-btn active flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-extrabold transition bg-white text-emerald-700 shadow-sm cursor-pointer">
+            <span>✏️</span>
+            <span class="truncate">Absen</span>
+            <span id="badge-today-count" class="px-1.5 py-0.2 text-[11px] font-black rounded-full bg-emerald-100 text-emerald-800">0</span>
+          </button>
+
+          <button onclick="App.switchTab('tab-spreadsheet')" id="btn-tab-spreadsheet"
+                  class="tab-btn flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-bold transition bg-white/10 text-white hover:bg-white/20 cursor-pointer">
+            <span>📊</span>
+            <span class="truncate">Spreadsheet</span>
+          </button>
+
+          <button onclick="App.switchTab('tab-stats')" id="btn-tab-stats"
+                  class="tab-btn flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-bold transition bg-white/10 text-white hover:bg-white/20 cursor-pointer">
+            <span>📈</span>
+            <span class="truncate">Grafik &amp; Poin</span>
+          </button>
+
+          <button onclick="App.switchTab('tab-settings')" id="btn-tab-settings"
+                  class="tab-btn flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-bold transition bg-white/10 text-white hover:bg-white/20 cursor-pointer">
+            <span>⚙️</span>
+            <span class="truncate">Atur &amp; Ekspor</span>
+          </button>
+        </nav>
+
+        <!-- Kanan: Tombol Suara & Jam Digital -->
+        <div class="hidden lg:flex items-center gap-2.5 shrink-0">
+          <button id="btn-sound-toggle" onclick="App.toggleSound()"
+                  title="Aktifkan/Matikan Efek Suara & Sapaan"
+                  class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-400/25 hover:bg-amber-400/35 border border-amber-300/50 text-amber-200 font-bold text-xs transition cursor-pointer">
+            <span class="sound-icon-sync">🔊</span>
+            <span id="sound-label">Suara Aktif</span>
+          </button>
+
+          <div class="bg-white/10 backdrop-blur-sm border border-white/20 rounded-xl px-3 py-1 text-right">
+            <div id="live-date" class="text-[11px] font-medium text-emerald-100 leading-tight">Memuat...</div>
+            <div id="live-clock" class="text-sm font-black tracking-wider text-amber-300 tabular-nums leading-tight">00:00:00 WIB</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </header>
+
+  <!-- Header Khusus Saat Dicetak -->
+  <div class="hidden print-only mb-4 pb-3 border-b-2 border-slate-800">
+    <h1 id="print-library-title" class="text-xl font-bold uppercase text-center">REKAP KUNJUNGAN PERPUSTAKAAN SD</h1>
+    <p id="print-subtitle" class="text-sm text-center text-slate-700 mt-1">Laporan Kehadiran Pengunjung &amp; Poin Reward</p>
+  </div>
+
+  <!-- ========================================================================
+       KONTEN UTAMA APLIKASI (MENGISI SISA TINGGI LAYAR 100dvh TANPA SCROLL)
+       ======================================================================== -->
+  <main class="max-w-[1440px] w-full mx-auto px-3 sm:px-5 py-3 sm:py-3.5 flex-1 min-h-0 flex flex-col print-container">
+
+    <!-- ======================================================================
+         TAB 1: ABSEN KUNJUNGAN & LIVE FEED HARI INI (NO-SCROLL VIEW)
+         ====================================================================== -->
+    <section id="tab-checkin" class="tab-panel active flex-1 min-h-0">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-3.5 sm:gap-4 flex-1 min-h-0">
+
+        <!-- KOLOM KIRI (6 KOLOM): FORM ABSEN CEPAT DENGAN MASKOT ANAK MUSLIM & ROMBEL 2-LANGKAH -->
+        <div class="lg:col-span-6 bg-white rounded-3xl shadow-md border-2 border-emerald-100 p-3.5 sm:p-4 flex flex-col justify-between min-h-0 no-print">
+          
+          <!-- Banner Sapaan Karakter Anak Muslim Interaktif -->
+          <div class="flex items-center justify-between gap-3 px-3 py-2 rounded-2xl bg-gradient-to-r from-emerald-50 via-teal-50 to-amber-50 border border-emerald-200/80 mb-2 shrink-0">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <!-- Animasi SVG Anak Muslim Menyapa & Membaca -->
+              <div class="w-12 h-11 rounded-xl bg-white border border-emerald-200 flex items-center justify-center shrink-0 shadow-2xs overflow-hidden">
+                <svg viewBox="0 0 90 74" class="w-full h-full" aria-hidden="true">
+                  <!-- Latar Lengkungan Islami Halus -->
+                  <path d="M10 70 Q10 12 45 8 Q80 12 80 70 Z" fill="#ecfdf5"/>
+                  <!-- Siswa Berpeci -->
+                  <g class="anim-kid-float">
+                    <circle cx="27" cy="34" r="10.5" fill="#fed7aa"/>
+                    <path d="M17 30 Q17 20 27 20 Q37 20 37 30 Z" fill="#0f172a"/>
+                    <rect x="17" y="28.5" width="20" height="2" rx="1" fill="#f59e0b"/>
+                    <circle cx="23.5" cy="34" r="1.4" fill="#1e293b"/>
+                    <circle cx="30.5" cy="34" r="1.4" fill="#1e293b"/>
+                    <path d="M24 38.5 Q27 41 30 38.5" stroke="#9a3412" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+                    <path d="M15 58 C15 47 39 47 39 58 Z" fill="#10b981"/>
+                  </g>
+                  <!-- Siswi Berhijab -->
+                  <g class="anim-kid-float-delay">
+                    <path d="M49 36 C49 21 76 21 76 36 L78 58 L47 58 Z" fill="#38bdf8"/>
+                    <circle cx="62.5" cy="34" r="10" fill="#fed7aa"/>
+                    <circle cx="59" cy="34" r="1.4" fill="#1e293b"/>
+                    <circle cx="66" cy="34" r="1.4" fill="#1e293b"/>
+                    <path d="M59.5 38.5 Q62.5 41 65.5 38.5" stroke="#9a3412" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+                    <circle cx="71" cy="26" r="2.5" fill="#fbbf24"/>
+                  </g>
+                  <!-- Buku Terbuka -->
+                  <g class="anim-book-pulse">
+                    <path d="M23 53 L45 57 L45 68 L23 64 Z" fill="#fbbf24" stroke="#ffffff" stroke-width="1.2"/>
+                    <path d="M67 53 L45 57 L45 68 L67 64 Z" fill="#f59e0b" stroke="#ffffff" stroke-width="1.2"/>
+                  </g>
+                </svg>
+              </div>
+              <div class="min-w-0">
+                <div class="text-xs sm:text-sm font-black text-emerald-900 truncate">
+                  Assalamu'alaikum, Sahabat Literasi! 🌙
+                </div>
+                <div class="text-[11px] text-emerald-700 font-medium truncate">
+                  Yuk catat kehadiranmu &amp; raih pahala ilmu + poin bintang!
+                </div>
+              </div>
+            </div>
+            <span class="hidden sm:inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-amber-100 border border-amber-300 text-amber-900 text-[11px] font-black shrink-0">
+              🕌 Iqra' &amp; Raih Poin
+            </span>
+          </div>
+
+          <form id="checkin-form" onsubmit="App.handleCheckinSubmit(event)" class="flex flex-col justify-between flex-1 min-h-0 gap-2" autocomplete="off">
+            
+            <!-- 1. Input Nama Siswa dengan Autocomplete Riwayat -->
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <label for="visitor-name" class="text-xs sm:text-sm font-extrabold text-slate-700">
+                  1. Nama Lengkap Pengunjung <span class="text-rose-500">*</span>
+                </label>
+                <span class="text-[11px] text-slate-400 hidden sm:inline">💡 Ketik nama untuk isi rombel otomatis</span>
+              </div>
+              <input type="text" 
+                     id="visitor-name" 
+                     list="student-history-list"
+                     placeholder="Ketik nama lengkapmu di sini..."
+                     required
+                     oninput="App.autoFillStudentClass(this.value)"
+                     class="w-full px-3.5 py-2 text-sm sm:text-base font-bold rounded-xl border-2 border-slate-200 focus:border-emerald-500 focus:ring-3 focus:ring-emerald-500/15 outline-none transition placeholder:text-slate-400" />
+              <datalist id="student-history-list"></datalist>
+            </div>
+
+            <!-- 2. Pemilih Kelas 2-Langkah (Tingkat -> Rombel Spesifik) -->
+            <div class="bg-slate-50/90 p-2 sm:p-2.5 rounded-2xl border border-slate-200/80">
+              <div class="flex items-center justify-between mb-1.5">
+                <label class="text-xs sm:text-sm font-extrabold text-slate-700">
+                  2. Pilih Tingkat &amp; Rombel Kelas <span class="text-rose-500">*</span>
+                </label>
+                <span id="selected-rombel-indicator" class="text-[11px] font-extrabold px-2 py-0.5 rounded-md bg-slate-200 text-slate-600">
+                  Belum dipilih
+                </span>
+              </div>
+
+              <!-- Langkah A: 7 Tombol Tingkat Kelas -->
+              <div id="grade-selector-grid" class="grid grid-cols-4 sm:grid-cols-7 gap-1.5 mb-1.5">
+                <!-- Di-render otomatis dari CONFIG.rombelByGrade -->
+              </div>
+
+              <!-- Langkah B: Tombol Rombel Spesifik sesuai Tingkat yang diklik -->
+              <div id="rombel-selector-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 min-h-[36px]">
+                <!-- Di-render otomatis saat Tingkat diklik -->
+              </div>
+              <input type="hidden" id="selected-class" required />
+            </div>
+
+            <!-- 3. Pilihan Aktivitas / Tujuan Kunjungan Berhadiah Poin (3 Kartu Sejajar) -->
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <label class="text-xs sm:text-sm font-extrabold text-slate-700">
+                  3. Kegiatan di Perpustakaan <span class="text-rose-500">*</span>
+                </label>
+                <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">
+                  ⭐ Berhadiah Poin!
+                </span>
+              </div>
+              <div id="purpose-selector-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <!-- Di-render otomatis dari CONFIG.tujuanList -->
+              </div>
+              <input type="hidden" id="selected-purpose" required />
+            </div>
+
+            <!-- 4. Catatan Opsional + Tombol Submit Besar -->
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center pt-0.5">
+              <div class="sm:col-span-5">
+                <input type="text" 
+                       id="visitor-note" 
+                       placeholder="📝 Judul buku (opsional)..."
+                       class="w-full px-3 py-2.5 text-xs sm:text-sm rounded-xl border-2 border-slate-200 focus:border-emerald-500 outline-none transition" />
+              </div>
+              <div class="sm:col-span-7">
+                <button type="submit" 
+                        class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-emerald-600 via-teal-500 to-emerald-600 hover:from-emerald-700 hover:to-teal-600 active:scale-[0.98] text-white font-black text-sm sm:text-base shadow-md shadow-emerald-500/25 transition flex items-center justify-center gap-2 cursor-pointer">
+                  <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                  <span>Simpan Absen &amp; Ambil Poin!</span>
+                </button>
+              </div>
+            </div>
+
+          </form>
+        </div>
+
+        <!-- KOLOM KANAN (6 KOLOM): STATISTIK HARI INI, DAFTAR PENGUNJUNG & TOP 3 -->
+        <div class="lg:col-span-6 flex flex-col gap-3.5 min-h-0">
+          
+          <!-- Baris Atas: 3 Kartu KPI Ringkas dengan Ikon Anak Muslim -->
+          <div class="grid grid-cols-3 gap-2.5 shrink-0">
+            <div class="bg-white rounded-2xl px-3 py-2.5 shadow-sm border border-slate-200/80 flex items-center gap-2.5">
+              <div class="w-10 h-10 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-center shrink-0">
+                <svg viewBox="0 0 48 48" class="w-8 h-8 anim-kid-float" aria-hidden="true">
+                  <circle cx="17" cy="22" r="7" fill="#fed7aa"/>
+                  <path d="M10 19 Q10 13 17 13 Q24 13 24 19 Z" fill="#1e293b"/>
+                  <path d="M8 38 C8 30 26 30 26 38 Z" fill="#10b981"/>
+                  <path d="M24 23 C24 13 41 13 41 23 L42 38 L23 38 Z" fill="#f472b6"/>
+                  <circle cx="32.5" cy="22" r="6.5" fill="#fed7aa"/>
+                </svg>
+              </div>
+              <div>
+                <div id="quick-today-visitors" class="text-lg sm:text-xl font-black text-emerald-600 leading-none">0</div>
+                <div class="text-[11px] font-bold text-slate-500 mt-0.5">Hadir Hari Ini</div>
+              </div>
+            </div>
+            <div class="bg-white rounded-2xl px-3 py-2.5 shadow-sm border border-slate-200/80 flex items-center gap-2.5">
+              <span class="text-2xl">⭐</span>
+              <div>
+                <div id="quick-today-points" class="text-lg sm:text-xl font-black text-amber-500 leading-none">+0</div>
+                <div class="text-[11px] font-bold text-slate-500 mt-0.5">Poin Hari Ini</div>
+              </div>
+            </div>
+            <div class="bg-white rounded-2xl px-3 py-2.5 shadow-sm border border-slate-200/80 flex items-center gap-2.5">
+              <span class="text-2xl">📚</span>
+              <div>
+                <div id="quick-total-visitors" class="text-lg sm:text-xl font-black text-blue-600 leading-none">0</div>
+                <div class="text-[11px] font-bold text-slate-500 mt-0.5">Total Riwayat</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tengah (Flex-1): Daftar Pengunjung Hari Ini dengan Scroll Internal Ringan -->
+          <div class="bg-white rounded-3xl shadow-md border border-slate-200/80 p-4 flex-1 min-h-[220px] lg:min-h-0 flex flex-col">
+            <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-100 shrink-0">
+              <div class="flex items-center gap-2">
+                <h3 class="text-sm sm:text-base font-black text-slate-800">🕒 Daftar Pengunjung Hari Ini</h3>
+                <span id="today-list-badge" class="px-2 py-0.5 text-xs font-extrabold rounded-full bg-blue-100 text-blue-700">0</span>
+              </div>
+              <button onclick="App.switchTab('tab-spreadsheet')" 
+                      class="px-2.5 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-bold transition cursor-pointer">
+                Buka Spreadsheet →
+              </button>
+            </div>
+
+            <!-- Area Scroll Internal Khusus Daftar Siswa Hari Ini -->
+            <div id="today-recent-list" class="flex-1 min-h-0 overflow-y-auto thin-scroll pr-1 pt-2.5 space-y-2">
+              <!-- Di-render otomatis via JS -->
+            </div>
+
+            <!-- Empty State Hari Ini dengan Maskot Anak Muslim -->
+            <div id="today-empty-state" class="hidden flex-1 flex flex-col items-center justify-center text-center py-4 px-4">
+              <div class="w-16 h-14 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center justify-center mb-2 overflow-hidden">
+                <svg viewBox="0 0 80 64" class="w-14 h-12 anim-kid-float" aria-hidden="true">
+                  <circle cx="25" cy="28" r="9" fill="#fed7aa"/>
+                  <path d="M16 25 Q16 17 25 17 Q34 17 34 25 Z" fill="#1e293b"/>
+                  <path d="M14 50 C14 40 36 40 36 50 Z" fill="#10b981"/>
+                  <path d="M42 29 C42 17 66 17 66 29 L68 50 L40 50 Z" fill="#38bdf8"/>
+                  <circle cx="54" cy="28" r="8.5" fill="#fed7aa"/>
+                  <path d="M22 46 L40 50 L40 58 L22 54 Z" fill="#fbbf24"/>
+                  <path d="M58 46 L40 50 L40 58 L58 54 Z" fill="#f59e0b"/>
+                </svg>
+              </div>
+              <h4 class="text-sm font-bold text-slate-700">Belum Ada Pengunjung Hari Ini</h4>
+              <p class="text-xs text-slate-500 max-w-xs mt-0.5">
+                Assalamu'alaikum! Ayo jadi sahabat literasi pertama yang mengisi absen hari ini dan kumpulkan poinmu!
+              </p>
+            </div>
+          </div>
+
+          <!-- Bawah (Shrink-0): Top 3 Bintang Literasi -->
+          <div class="bg-gradient-to-r from-amber-50 via-yellow-50 to-orange-50 rounded-2xl p-3 shadow-sm border border-amber-200 shrink-0">
+            <div class="flex items-center justify-between mb-2">
+              <div class="flex items-center gap-1.5">
+                <span class="text-base">🏆</span>
+                <h3 class="text-xs sm:text-sm font-black text-amber-950">Top 3 Bintang Literasi (Poin Tertinggi)</h3>
+              </div>
+              <button onclick="App.switchTab('tab-stats')" class="text-[11px] font-bold text-amber-800 underline hover:text-amber-950 cursor-pointer">
+                Lihat Klasemen →
+              </button>
+            </div>
+            <div id="mini-leaderboard" class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <!-- Di-render otomatis via JS -->
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         TAB 2: REKAP KUNJUNGAN BENTUK SPREADSHEET (FULL VIEWPORT + STICKY HEADER/FOOTER)
+         ====================================================================== -->
+    <section id="tab-spreadsheet" class="tab-panel flex-1 min-h-0">
+      <div class="bg-white rounded-3xl shadow-md border border-slate-200/80 p-4 sm:p-5 flex-1 min-h-0 flex flex-col">
+        
+        <!-- Toolbar Atas Spreadsheet -->
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-2.5 pb-3 border-b border-slate-200 shrink-0 no-print">
+          <div class="flex items-center gap-2.5">
+            <span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 text-xs font-black uppercase">Spreadsheet</span>
+            <div>
+              <h2 class="text-base sm:text-lg font-black text-slate-800 leading-tight">Rekap Data Kunjungan &amp; Poin Reward</h2>
+              <p id="active-filter-label" class="text-xs text-slate-500">Menampilkan: Seluruh Riwayat Kunjungan</p>
+            </div>
+          </div>
+
+          <!-- Filter Ringkas + Ekspor -->
+          <div class="flex flex-wrap items-center gap-2">
+            <input type="text" 
+                   id="filter-search" 
+                   oninput="App.renderSpreadsheetTable()"
+                   placeholder="🔍 Cari nama / buku..."
+                   class="px-3 py-1.5 text-xs sm:text-sm rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-blue-500 outline-none w-40 sm:w-48" />
+
+            <input type="date" 
+                   id="filter-date" 
+                   onchange="App.renderSpreadsheetTable()"
+                   title="Filter Tanggal"
+                   class="px-2.5 py-1.5 text-xs sm:text-sm rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-blue-500 outline-none text-slate-700" />
+
+            <select id="filter-class" 
+                    onchange="App.renderSpreadsheetTable()"
+                    class="px-2.5 py-1.5 text-xs sm:text-sm rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-blue-500 outline-none text-slate-700 max-w-[165px]">
+              <option value="ALL">Semua Rombel</option>
+            </select>
+
+            <select id="filter-purpose" 
+                    onchange="App.renderSpreadsheetTable()"
+                    class="px-2.5 py-1.5 text-xs sm:text-sm rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-blue-500 outline-none text-slate-700 max-w-[165px]">
+              <option value="ALL">Semua Kegiatan</option>
+            </select>
+
+            <button onclick="App.setFilterToday()" class="px-2.5 py-1.5 rounded-xl bg-blue-100 text-blue-800 hover:bg-blue-200 text-xs font-bold transition cursor-pointer">
+              Hari Ini
+            </button>
+            <button onclick="App.setFilterAllDates()" class="px-2.5 py-1.5 rounded-xl bg-slate-200 text-slate-700 hover:bg-slate-300 text-xs font-bold transition cursor-pointer">
+              Semua
+            </button>
+
+            <button onclick="App.exportToCSV()" 
+                    class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-2xs flex items-center gap-1.5 transition cursor-pointer">
+              <span>📊 Unduh CSV</span>
+            </button>
+            <button onclick="App.printVisitorTable()" 
+                    class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold shadow-2xs flex items-center gap-1.5 transition cursor-pointer">
+              <span>🖨️ Cetak</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Area Scroll Internal Spreadsheet (Sticky Header & Sticky Footer) -->
+        <div class="spreadsheet-scroll-wrap flex-1 min-h-0 overflow-auto thin-scroll mt-3 rounded-2xl border border-slate-300">
+          <table class="spreadsheet-table text-left text-xs sm:text-sm">
+            <thead class="sticky top-0 z-10 shadow-2xs">
+              <tr class="bg-slate-200 text-[10px] font-bold text-slate-500 text-center select-none no-print">
+                <th class="py-1 px-2 w-11">A</th>
+                <th class="py-1 px-3">B</th>
+                <th class="py-1 px-3">C</th>
+                <th class="py-1 px-3">D</th>
+                <th class="py-1 px-3">E</th>
+                <th class="py-1 px-3">F</th>
+                <th class="py-1 px-3">G</th>
+                <th class="py-1 px-3">H</th>
+                <th class="py-1 px-2 w-14">I</th>
+              </tr>
+              <tr class="bg-slate-100 text-slate-800 font-extrabold uppercase text-xs tracking-wider">
+                <th class="py-2.5 px-2 text-center">No</th>
+                <th class="py-2.5 px-3 whitespace-nowrap">Tanggal</th>
+                <th class="py-2.5 px-3 whitespace-nowrap">Waktu</th>
+                <th class="py-2.5 px-3">Nama Pengunjung</th>
+                <th class="py-2.5 px-3 whitespace-nowrap">Rombel Kelas</th>
+                <th class="py-2.5 px-3">Aktivitas / Tujuan</th>
+                <th class="py-2.5 px-3 text-center whitespace-nowrap">Poin Reward</th>
+                <th class="py-2.5 px-3">Catatan / Judul Buku</th>
+                <th class="py-2.5 px-2 text-center no-print">Hapus</th>
+              </tr>
+            </thead>
+            <tbody id="spreadsheet-table-body">
+              <!-- Baris data di-render otomatis oleh JavaScript -->
+            </tbody>
+            <tfoot id="spreadsheet-table-foot" class="sticky bottom-0 z-10 bg-amber-50 font-extrabold text-slate-800 shadow-inner">
+              <tr>
+                <td colspan="3" class="py-2.5 px-3 text-right uppercase text-xs text-slate-600">Rekap Total:</td>
+                <td colspan="3" id="sheet-total-visits" class="py-2.5 px-3 text-blue-700">0 Kunjungan</td>
+                <td id="sheet-total-points" class="py-2.5 px-3 text-center text-amber-800 bg-amber-100">⭐ 0 Poin</td>
+                <td colspan="2" class="py-2.5 px-3 text-xs font-medium text-slate-500">Terhitung otomatis sesuai filter</td>
+              </tr>
+            </tfoot>
+          </table>
+
+          <!-- Tampilan Kosong Spreadsheet -->
+          <div id="spreadsheet-empty-state" class="hidden py-14 px-4 text-center">
+            <div class="w-14 h-14 mx-auto rounded-full bg-slate-100 text-slate-400 flex items-center justify-center text-2xl mb-2">
+              📊
+            </div>
+            <h3 class="text-sm sm:text-base font-bold text-slate-700">Tidak Ada Baris Data yang Cocok</h3>
+            <p class="text-xs text-slate-500 max-w-md mx-auto mt-1">
+              Ubah filter di atas atau klik tombol <strong>"Semua"</strong> untuk menampilkan seluruh riwayat kunjungan.
+            </p>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         TAB 3: GRAFIK PERKEMBANGAN KUNJUNGAN & KLASEMEN POIN (NO-SCROLL)
+         ====================================================================== -->
+    <section id="tab-stats" class="tab-panel flex-1 min-h-0 gap-3.5">
+      
+      <!-- 4 Kartu KPI Utama Ringkas -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 shrink-0">
+        <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200/80 flex items-center gap-3">
+          <div class="w-11 h-11 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center text-xl shrink-0">📅</div>
+          <div>
+            <p class="text-[11px] font-bold text-slate-500 uppercase">Hadir Hari Ini</p>
+            <p id="stat-today" class="text-xl sm:text-2xl font-black text-slate-800 leading-tight">0</p>
+            <p id="stat-today-pts" class="text-[11px] text-blue-600 font-bold">+0 Poin hari ini</p>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200/80 flex items-center gap-3">
+          <div class="w-11 h-11 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-xl shrink-0">📈</div>
+          <div>
+            <p class="text-[11px] font-bold text-slate-500 uppercase">Total Kunjungan</p>
+            <p id="stat-total-all" class="text-xl sm:text-2xl font-black text-slate-800 leading-tight">0</p>
+            <p id="stat-total-pts-all" class="text-[11px] text-emerald-600 font-bold">Total 0 Poin Literasi</p>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200/80 flex items-center gap-3">
+          <div class="w-11 h-11 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center text-xl shrink-0">🏫</div>
+          <div class="min-w-0">
+            <p class="text-[11px] font-bold text-slate-500 uppercase">Rombel Teraktif</p>
+            <p id="stat-top-class" class="text-base sm:text-lg font-black text-slate-800 leading-tight truncate">-</p>
+            <p id="stat-top-class-count" class="text-[11px] text-amber-700 font-bold truncate">0 kunjungan</p>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200/80 flex items-center gap-3">
+          <div class="w-11 h-11 rounded-xl bg-purple-100 text-purple-600 flex items-center justify-center text-xl shrink-0">👑</div>
+          <div class="min-w-0">
+            <p class="text-[11px] font-bold text-slate-500 uppercase">Juara Poin Literasi</p>
+            <p id="stat-top-student" class="text-base sm:text-lg font-black text-slate-800 leading-tight truncate">-</p>
+            <p id="stat-top-student-pts" class="text-[11px] text-purple-700 font-bold truncate">0 Poin Bintang</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Area Bawah (Flex-1): Grafik Tren 14 Hari + 3 Kolom Distribusi & Klasemen -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-3.5 flex-1 min-h-0">
+        
+        <!-- Kiri-Atas (8 Kolom): Grafik Tren 14 Hari & Grafik Tingkat Kelas -->
+        <div class="lg:col-span-8 flex flex-col gap-3.5 min-h-0">
+          <!-- Grafik Perkembangan Kunjungan 14 Hari Terakhir -->
+          <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-200/80 flex-1 min-h-[190px] flex flex-col justify-between">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <div>
+                <h3 class="text-sm sm:text-base font-black text-slate-800">📊 Perkembangan Kunjungan Perpustakaan (14 Hari Terakhir)</h3>
+              </div>
+              <div id="trend-hover-info" class="px-3 py-1 rounded-xl bg-blue-50 border border-blue-200 text-xs font-bold text-blue-800">
+                Sentuh batang tanggal untuk detail
+              </div>
+            </div>
+            <div id="chart-daily-trend" class="flex-1 min-h-0 w-full overflow-x-auto">
+              <!-- Di-render otomatis via JS -->
+            </div>
+          </div>
+
+          <!-- Bawah Kiri: 2 Grafik Sejajar (Per Tingkat Kelas & Sebaran Kegiatan Reward) -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 shrink-0">
+            <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-200/80">
+              <h3 class="text-xs sm:text-sm font-black text-slate-800 mb-2.5">🏫 Kunjungan per Tingkat Kelas</h3>
+              <div id="chart-by-grade" class="space-y-2">
+                <!-- Bar chart Tingkat Kelas 1-6 & Guru/Tamu -->
+              </div>
+            </div>
+
+            <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-200/80">
+              <h3 class="text-xs sm:text-sm font-black text-slate-800 mb-2.5">🎯 Sebaran Kegiatan &amp; Reward</h3>
+              <div id="chart-by-purpose" class="space-y-2.5">
+                <!-- Bar chart Kegiatan -->
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Kanan (4 Kolom): Klasemen Bintang Literasi -->
+        <div class="lg:col-span-4 bg-gradient-to-b from-amber-50 via-yellow-50/80 to-orange-50/70 rounded-3xl p-4 shadow-sm border border-amber-200 flex flex-col min-h-0">
+          <div class="flex items-center gap-2 mb-1 shrink-0">
+            <span class="text-xl">⭐</span>
+            <div>
+              <h3 class="text-sm sm:text-base font-black text-amber-950">Klasemen Bintang Literasi</h3>
+              <p class="text-[11px] text-amber-800/85">Peringkat akumulasi poin reward tertinggi</p>
+            </div>
+          </div>
+          
+          <div id="top-readers-list" class="mt-2.5 space-y-2 overflow-y-auto thin-scroll flex-1 pr-1">
+            <!-- Top 10 Siswa berdasarkan Poin -->
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         TAB 4: PENGATURAN, SIMULASI DEMO & EKSPOR LAPORAN
+         ====================================================================== -->
+    <section id="tab-settings" class="tab-panel flex-1 min-h-0 justify-center">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5 my-auto">
+        
+        <!-- Kartu 1: Ekspor & Cetak Laporan -->
+        <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-200/80 flex flex-col justify-between">
+          <div>
+            <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-2xl mb-3">
+              📥
+            </div>
+            <h3 class="text-lg font-black text-slate-800">Ekspor Rekap Spreadsheet &amp; Cetak</h3>
+            <p class="text-sm text-slate-600 mt-1.5 leading-relaxed">
+              Unduh seluruh riwayat kunjungan beserta <strong>Rombel Kelas</strong> dan <strong>Poin Reward</strong> ke file <strong>CSV (Microsoft Excel / Google Sheets)</strong> untuk laporan perpustakaan sekolah.
+            </p>
+            <div class="mt-4 p-4 rounded-2xl bg-slate-50 border border-slate-200/80 text-xs text-slate-600 space-y-1.5">
+              <p>• Total seluruh kunjungan tersimpan: <strong id="total-records-count" class="text-slate-900">0</strong> baris</p>
+              <p>• Total poin reward terkumpul: <strong id="total-points-all-count" class="text-amber-700">0 Poin</strong></p>
+              <p>• Penyimpanan: <strong>100% Offline di Browser (LocalStorage)</strong></p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-5">
+            <button onclick="App.exportToCSV()" 
+                    class="py-3 px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm transition flex items-center justify-center gap-2 cursor-pointer">
+              <span>📊 Unduh CSV (Excel)</span>
+            </button>
+            <button onclick="App.printVisitorTable()" 
+                    class="py-3 px-4 rounded-2xl bg-slate-800 hover:bg-slate-900 text-white font-bold text-sm shadow-sm transition flex items-center justify-center gap-2 cursor-pointer">
+              <span>🖨️ Cetak Laporan</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Kartu 2: Pengaturan Identitas, Uji Suara & Simulasi Data -->
+        <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-200/80 flex flex-col justify-between">
+          <div>
+            <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center text-2xl mb-3">
+              ⚙️
+            </div>
+            <h3 class="text-lg font-black text-slate-800">Pengaturan Sekolah &amp; Simulasi Data</h3>
+            <p class="text-sm text-slate-600 mt-1.5 leading-relaxed">
+              Ubah nama perpustakaan sekolah, uji efek suara sapaan absen, atau muat data simulasi 10 hari terakhir untuk melihat grafik dan spreadsheet.
+            </p>
+
+            <div class="mt-4">
+              <label for="settings-library-name" class="block text-xs font-bold text-slate-700 mb-1">
+                Nama Perpustakaan / Sekolah
+              </label>
+              <div class="flex gap-2">
+                <input type="text" id="settings-library-name" 
+                       class="flex-1 px-3.5 py-2 text-sm rounded-xl border border-slate-300 focus:border-blue-500 outline-none" />
+                <button onclick="App.saveLibraryNameFromSettings()" 
+                        class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition cursor-pointer">
+                  Simpan
+                </button>
+              </div>
+            </div>
+
+            <div class="mt-3">
+              <button onclick="SoundFX.testSound()" 
+                      class="w-full py-2.5 px-4 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-bold transition flex items-center justify-center gap-2 cursor-pointer">
+                <span>🔔 Uji Coba Efek Suara &amp; Sapaan Absen</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-5 pt-4 border-t border-slate-100">
+            <button onclick="App.seedDemoData()" 
+                    class="py-3 px-4 rounded-2xl bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold text-sm transition flex items-center justify-center gap-2 cursor-pointer">
+              <span>✨ Isi Data Contoh (Demo)</span>
+            </button>
+            <button onclick="App.confirmClearAllData()" 
+                    class="py-3 px-4 rounded-2xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-sm transition flex items-center justify-center gap-2 cursor-pointer">
+              <span>🗑️ Hapus Semua Data</span>
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ========================================================================
+       MODAL KONFIRMASI & EDIT KUSTOM (TANPA ALERT/CONFIRM BROWSER)
+       ======================================================================== -->
+  <div id="custom-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4 no-print">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-100 transform transition-all">
+      <div class="flex items-center gap-3 mb-3">
+        <div id="modal-icon" class="w-11 h-11 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center text-xl shrink-0">
+          ⚠️
+        </div>
+        <h3 id="modal-title" class="text-lg font-bold text-slate-800">Konfirmasi</h3>
+      </div>
+      <p id="modal-message" class="text-sm text-slate-600 leading-relaxed mb-4">Apakah Anda yakin?</p>
+      
+      <div id="modal-input-wrapper" class="hidden mb-4">
+        <input type="text" id="modal-input" class="w-full px-4 py-2.5 text-sm font-medium rounded-xl border-2 border-blue-400 focus:outline-none" />
+      </div>
+
+      <div class="flex justify-end gap-2.5 mt-5">
+        <button id="modal-cancel-btn" onclick="App.closeModal()" 
+                class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition cursor-pointer">
+          Batal
+        </button>
+        <button id="modal-confirm-btn" 
+                class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold shadow-sm transition cursor-pointer">
+          Ya, Lanjutkan
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Container Toast Notifikasi -->
+  <div id="toast-container" class="no-print"></div>
+
+  <!-- ========================================================================
+       JAVASCRIPT MODULAR: KONFIGURASI ROMBEL, SUARA OFFLINE & LOGIKA APP
+       ======================================================================== -->
+  <script>
+    /**
+     * =========================================================================
+     * 1. OBJEK KONFIGURASI UTAMA & DAFTAR ROMBEL LENGKAP
+     * =========================================================================
+     */
+    const CONFIG = {
+      namaPerpustakaanDefault: "Perpustakaan Ceria SD Negeri 01",
+      storageKeyData: "perpustakaan_sd_visits_v3",
+      storageKeyTitle: "perpustakaan_sd_title_v3",
+      storageKeySound: "perpustakaan_sd_sound_v3",
+
+      // Struktur Tingkat & Rombel Kelas Lengkap (Sesuai Daftar Sekolah)
+      rombelByGrade: [
+        {
+          tingkat: "Kelas 1",
+          labelPendek: "Kelas 1",
+          rombels: [
+            "Kelas 1 Apple",
+            "Kelas 1 Grape",
+            "Kelas 1 Strawberry",
+            "Kelas 1 Orang"
+          ]
+        },
+        {
+          tingkat: "Kelas 2",
+          labelPendek: "Kelas 2",
+          rombels: [
+            "Kelas 2 Orchid",
+            "Kelas 2 Rose",
+            "Kelas 2 Tulip",
+            "Kelas 2 Sunflower"
+          ]
+        },
+        {
+          tingkat: "Kelas 3",
+          labelPendek: "Kelas 3",
+          rombels: [
+            "Kelas 3 Bird",
+            "Kelas 3 Bee",
+            "Kelas 3 Jellyfish",
+            "Kelas 3 Turtle"
+          ]
+        },
+        {
+          tingkat: "Kelas 4",
+          labelPendek: "Kelas 4",
+          rombels: [
+            "Kelas 4 Biola",
+            "Kelas 4 Angklung",
+            "Kelas 4 Suling"
+          ]
+        },
+        {
+          tingkat: "Kelas 5",
+          labelPendek: "Kelas 5",
+          rombels: [
+            "Kelas 5 Abu Bakar",
+            "Kelas 5 Ustman Bin Affan",
+            "Kelas 5 Umar Bin Khattab"
+          ]
+        },
+        {
+          tingkat: "Kelas 6",
+          labelPendek: "Kelas 6",
+          rombels: [
+            "Kelas 6 Andromeda",
+            "Kelas 6 Bima Sakti",
+            "Kelas 6 Magellanic"
+          ]
+        },
+        {
+          tingkat: "Guru / Tamu",
+          labelPendek: "Guru/Tamu",
+          rombels: [
+            "Guru / Staf",
+            "Tamu"
+          ]
+        }
+      ],
+
+      // Daftar tujuan kunjungan lengkap dengan Poin Reward Otomatis
+      tujuanList: [
+        {
+          id: "bermain",
+          label: "Bermain",
+          deskripsi: "Permainan edukatif",
+          poin: 1,
+          ikon: "🧩",
+          warnaBadge: "bg-sky-100 text-sky-800 border-sky-200",
+          warnaPoin: "bg-sky-500 text-white"
+        },
+        {
+          id: "membaca",
+          label: "Berkunjung dan Membaca Buku",
+          deskripsi: "Baca buku di tempat",
+          poin: 2,
+          ikon: "📖",
+          warnaBadge: "bg-emerald-100 text-emerald-800 border-emerald-200",
+          warnaPoin: "bg-emerald-600 text-white"
+        },
+        {
+          id: "peminjaman",
+          label: "Peminjaman Buku",
+          deskripsi: "Pinjam buku pulang",
+          poin: 3,
+          ikon: "🎒",
+          warnaBadge: "bg-amber-100 text-amber-900 border-amber-300",
+          warnaPoin: "bg-amber-500 text-white"
+        }
+      ]
+    };
+
+    /**
+     * =========================================================================
+     * 2. MODUL SYNTHESIZER EFEK SUARA & SAPAAN (100% OFFLINE TANPA FILE MP3)
+     * =========================================================================
+     */
+    const SoundFX = (() => {
+      let enabled = true;
+      let audioCtx = null;
+
+      function init() {
+        try {
+          const saved = localStorage.getItem(CONFIG.storageKeySound);
+          if (saved !== null) enabled = saved === "true";
+        } catch (e) {
+          enabled = true;
+        }
+        updateToggleUI();
+      }
+
+      function getContext() {
+        if (!audioCtx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (AudioContextClass) audioCtx = new AudioContextClass();
+        }
+        if (audioCtx && audioCtx.state === "suspended") {
+          audioCtx.resume().catch(() => {});
+        }
+        return audioCtx;
+      }
+
+      function toggle() {
+        enabled = !enabled;
+        try {
+          localStorage.setItem(CONFIG.storageKeySound, String(enabled));
+        } catch (e) {}
+        updateToggleUI();
+        if (enabled) {
+          playClickChime(660);
+        } else if ('speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+        }
+        return enabled;
+      }
+
+      function updateToggleUI() {
+        const btn = document.getElementById("btn-sound-toggle");
+        const label = document.getElementById("sound-label");
+        document.querySelectorAll(".sound-icon-sync").forEach(el => {
+          el.textContent = enabled ? "🔊" : "🔇";
+        });
+        if (!btn || !label) return;
+
+        if (enabled) {
+          btn.className = "flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-400/25 hover:bg-amber-400/35 border border-amber-300/50 text-amber-200 font-bold text-xs transition cursor-pointer";
+          label.textContent = "Suara Aktif";
+        } else {
+          btn.className = "flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-blue-200 font-bold text-xs transition cursor-pointer";
+          label.textContent = "Suara Mati";
+        }
+      }
+
+      function playClickChime(freq = 587.33) {
+        if (!enabled) return;
+        try {
+          const ctx = getContext();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(freq, now);
+          osc.frequency.exponentialRampToValueAtTime(freq * 1.25, now + 0.1);
+          gain.gain.setValueAtTime(0.13, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.13);
+        } catch (err) {}
+      }
+
+      function playSuccessFanfare(points = 1) {
+        if (!enabled) return;
+        try {
+          const ctx = getContext();
+          if (!ctx) return;
+          const notes = points >= 3
+            ? [523.25, 659.25, 783.99, 1046.50, 1318.51]
+            : points === 2
+              ? [523.25, 659.25, 783.99, 1046.50]
+              : [523.25, 659.25, 783.99];
+
+          notes.forEach((freq, idx) => {
+            const startTime = ctx.currentTime + idx * 0.08;
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(freq, startTime);
+            gain.gain.setValueAtTime(0.001, startTime);
+            gain.gain.linearRampToValueAtTime(0.22, startTime + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, startTime + 0.3);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(startTime);
+            osc.stop(startTime + 0.32);
+          });
+        } catch (err) {}
+      }
+
+      function speakReward(studentName, points) {
+        if (!enabled || !('speechSynthesis' in window)) return;
+        try {
+          window.speechSynthesis.cancel();
+          const firstName = (studentName || "").split(" ")[0];
+          const text = `Terima kasih ${firstName}, kamu mendapat ${points} poin!`;
+          const utterance = new SpeechSynthesisUtterance(text);
+          utterance.lang = "id-ID";
+          utterance.rate = 1.03;
+          utterance.pitch = 1.15;
+
+          const voices = window.speechSynthesis.getVoices();
+          const idVoice = voices.find(v => v.lang && v.lang.toLowerCase().includes("id"));
+          if (idVoice) utterance.voice = idVoice;
+
+          setTimeout(() => {
+            if (enabled) window.speechSynthesis.speak(utterance);
+          }, 340);
+        } catch (err) {}
+      }
+
+      function testSound() {
+        if (!enabled) {
+          enabled = true;
+          updateToggleUI();
+        }
+        playSuccessFanfare(3);
+        speakReward("Bintang Literasi", 3);
+      }
+
+      return { init, toggle, playClickChime, playSuccessFanfare, speakReward, testSound };
+    })();
+
+    /**
+     * =========================================================================
+     * 3. MODUL UTAMA APLIKASI
+     * =========================================================================
+     */
+    const App = (() => {
+      let visits = [];
+      let libraryTitle = CONFIG.namaPerpustakaanDefault;
+      let activeGrade = "Kelas 1"; // Default tingkat terpilih agar tombol rombel langsung siap disentuh
+
+      function getAllRombelsFlat() {
+        return CONFIG.rombelByGrade.flatMap(g => g.rombels);
+      }
+
+      function getGradeForRombel(rombelName) {
+        const found = CONFIG.rombelByGrade.find(g => g.rombels.includes(rombelName));
+        return found ? found.tingkat : "Kelas 1";
+      }
+
+      function getTodayISO() {
+        const now = new Date();
+        return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+      }
+
+      function getPastDateISO(daysAgo) {
+        const d = new Date();
+        d.setDate(d.getDate() - daysAgo);
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      }
+
+      function formatDateID(isoDateStr) {
+        if (!isoDateStr) return "-";
+        const [y, m, d] = isoDateStr.split('-').map(Number);
+        return new Date(y, m - 1, d).toLocaleDateString('id-ID', {
+          weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
+        });
+      }
+
+      function formatShortDateID(isoDateStr) {
+        if (!isoDateStr) return "-";
+        const [y, m, d] = isoDateStr.split('-').map(Number);
+        return new Date(y, m - 1, d).toLocaleDateString('id-ID', {
+          day: '2-digit', month: 'short'
+        });
+      }
+
+      function escapeHTML(str) {
+        if (!str) return "";
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#039;");
+      }
+
+      function getPointsForPurpose(purposeLabel, storedPoints) {
+        if (typeof storedPoints === "number" && !isNaN(storedPoints)) return storedPoints;
+        const found = CONFIG.tujuanList.find(t => t.label.toLowerCase() === (purposeLabel || "").toLowerCase());
+        return found ? found.poin : 1;
+      }
+
+      // -----------------------------------------------------------------------
+      // INISIALISASI
+      // -----------------------------------------------------------------------
+      function init() {
+        SoundFX.init();
+        loadFromStorage();
+        renderLibraryTitle();
+        renderFormOptions();
+        populateFilters();
+        setFilterAllDates();
+        updateStudentDatalist();
+        startLiveClock();
+        refreshAllViews();
+      }
+
+      function loadFromStorage() {
+        try {
+          const savedVisits = localStorage.getItem(CONFIG.storageKeyData);
+          if (savedVisits) {
+            const parsed = JSON.parse(savedVisits);
+            if (Array.isArray(parsed)) {
+              visits = parsed.map(item => ({
+                ...item,
+                poin: getPointsForPurpose(item.tujuan, item.poin)
+              }));
+            }
+          }
+          const savedTitle = localStorage.getItem(CONFIG.storageKeyTitle);
+          if (savedTitle && savedTitle.trim() !== "") {
+            libraryTitle = savedTitle.trim();
+          }
+        } catch (err) {}
+      }
+
+      function saveVisitsToStorage() {
+        try {
+          localStorage.setItem(CONFIG.storageKeyData, JSON.stringify(visits));
+        } catch (err) {
+          showToast("Penyimpanan browser penuh atau diblokir.", "error");
+        }
+      }
+
+      // -----------------------------------------------------------------------
+      // JAM REAL-TIME & IDENTITAS PERPUSTAKAAN
+      // -----------------------------------------------------------------------
+      function startLiveClock() {
+        const updateClock = () => {
+          const now = new Date();
+          const dateStr = now.toLocaleDateString('id-ID', {
+            weekday: 'short', day: 'numeric', month: 'short', year: 'numeric'
+          });
+          const timeStr = now.toLocaleTimeString('id-ID', {
+            hour: '2-digit', minute: '2-digit', second: '2-digit'
+          }).replace(/\./g, ':');
+
+          const dateEl = document.getElementById('live-date');
+          const clockEl = document.getElementById('live-clock');
+          if (dateEl) dateEl.textContent = dateStr;
+          if (clockEl) clockEl.textContent = `${timeStr} WIB`;
+        };
+        updateClock();
+        setInterval(updateClock, 1000);
+      }
+
+      function renderLibraryTitle() {
+        const headerEl = document.getElementById('library-name-display');
+        const settingsInput = document.getElementById('settings-library-name');
+        const printTitle = document.getElementById('print-library-title');
+
+        if (headerEl) headerEl.textContent = libraryTitle;
+        if (settingsInput) settingsInput.value = libraryTitle;
+        if (printTitle) printTitle.textContent = `REKAP KUNJUNGAN & POIN LITERASI - ${libraryTitle.toUpperCase()}`;
+        document.title = `Absen ${libraryTitle}`;
+      }
+
+      function editLibraryName() {
+        openModal({
+          title: "Ubah Nama Perpustakaan / Sekolah",
+          message: "Ketik nama perpustakaan atau nama SD Anda. Perubahan tersimpan otomatis di perangkat ini.",
+          icon: "🏫",
+          showInput: true,
+          defaultValue: libraryTitle,
+          confirmText: "Simpan Nama",
+          onConfirm: (newVal) => {
+            if (newVal && newVal.trim().length >= 3) {
+              libraryTitle = newVal.trim();
+              localStorage.setItem(CONFIG.storageKeyTitle, libraryTitle);
+              renderLibraryTitle();
+              showToast("Nama perpustakaan berhasil diperbarui!", "success");
+            } else {
+              showToast("Nama perpustakaan minimal 3 karakter.", "warning");
+            }
+          }
+        });
+      }
+
+      function saveLibraryNameFromSettings() {
+        const inputEl = document.getElementById('settings-library-name');
+        if (!inputEl) return;
+        const val = inputEl.value.trim();
+        if (val.length < 3) {
+          showToast("Nama perpustakaan minimal 3 karakter.", "warning");
+          return;
+        }
+        libraryTitle = val;
+        localStorage.setItem(CONFIG.storageKeyTitle, libraryTitle);
+        renderLibraryTitle();
+        showToast("Nama perpustakaan berhasil disimpan!", "success");
+      }
+
+      function toggleSound() {
+        const isNowOn = SoundFX.toggle();
+        showToast(isNowOn ? "Efek suara & sapaan absen aktif." : "Mode senyap aktif.", "info");
+      }
+
+      function switchTab(tabId) {
+        SoundFX.playClickChime(520);
+        document.querySelectorAll('.tab-panel').forEach(panel => panel.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+          btn.classList.remove('bg-white', 'text-emerald-700', 'text-blue-700', 'shadow-sm');
+          btn.classList.add('bg-white/10', 'text-white');
+        });
+
+        const targetPanel = document.getElementById(tabId);
+        const targetBtn = document.getElementById(`btn-${tabId}`);
+        if (targetPanel) targetPanel.classList.add('active');
+        if (targetBtn) {
+          targetBtn.classList.remove('bg-white/10', 'text-white');
+          targetBtn.classList.add('bg-white', 'text-emerald-700', 'shadow-sm');
+        }
+
+        if (tabId === 'tab-stats') renderStatistics();
+        else if (tabId === 'tab-spreadsheet') renderSpreadsheetTable();
+      }
+
+      // -----------------------------------------------------------------------
+      // RENDER FORM 2-LANGKAH (TINGKAT -> ROMBEL) & KEGIATAN BERHADIAH POIN
+      // -----------------------------------------------------------------------
+      function renderFormOptions() {
+        renderGradeSelector();
+        renderRombelButtonsForGrade(activeGrade);
+        renderPurposeCards();
+      }
+
+      function renderGradeSelector() {
+        const gradeGrid = document.getElementById('grade-selector-grid');
+        if (!gradeGrid) return;
+
+        gradeGrid.innerHTML = CONFIG.rombelByGrade.map(group => {
+          const isSelected = group.tingkat === activeGrade;
+          return `
+            <button type="button"
+                    data-grade="${escapeHTML(group.tingkat)}"
+                    onclick="App.selectGrade('${escapeHTML(group.tingkat)}')"
+                    class="grade-pill ${isSelected ? 'selected' : 'bg-white text-slate-700'} py-2 px-1.5 rounded-xl text-xs font-extrabold text-center cursor-pointer truncate">
+              ${escapeHTML(group.labelPendek)}
+            </button>
+          `;
+        }).join('');
+      }
+
+      function renderRombelButtonsForGrade(gradeName) {
+        const rombelGrid = document.getElementById('rombel-selector-grid');
+        if (!rombelGrid) return;
+
+        const group = CONFIG.rombelByGrade.find(g => g.tingkat === gradeName) || CONFIG.rombelByGrade[0];
+        const currentSelectedClass = document.getElementById('selected-class')?.value || "";
+
+        // Atur jumlah kolom dinamis (4 kolom untuk 4 rombel, 3 kolom untuk 3 rombel, 2 kolom untuk Guru/Tamu)
+        const colClass = group.rombels.length === 4
+          ? "grid-cols-2 sm:grid-cols-4"
+          : group.rombels.length === 3
+            ? "grid-cols-1 sm:grid-cols-3"
+            : "grid-cols-2";
+
+        rombelGrid.className = `grid ${colClass} gap-1.5`;
+
+        rombelGrid.innerHTML = group.rombels.map(rombel => {
+          const isSelected = rombel === currentSelectedClass;
+          // Tampilkan label pendek tanpa mengulang kata "Kelas X " jika panjang, tapi tetap simpan nama rombel lengkap
+          const shortLabel = rombel.replace(/^Kelas \d+\s+/i, "");
+          return `
+            <button type="button"
+                    data-rombel="${escapeHTML(rombel)}"
+                    onclick="App.selectRombel('${escapeHTML(rombel)}')"
+                    class="rombel-pill ${isSelected ? 'selected' : 'bg-white text-slate-800'} py-2 px-2.5 rounded-xl text-xs sm:text-sm font-extrabold text-center cursor-pointer truncate"
+                    title="${escapeHTML(rombel)}">
+              ${escapeHTML(shortLabel)}
+            </button>
+          `;
+        }).join('');
+      }
+
+      function selectGrade(gradeName, silent = false) {
+        if (!silent) SoundFX.playClickChime(540);
+        activeGrade = gradeName;
+        renderGradeSelector();
+        renderRombelButtonsForGrade(gradeName);
+      }
+
+      function selectRombel(rombelName, silent = false) {
+        if (!silent) SoundFX.playClickChime(640);
+        const hiddenInput = document.getElementById('selected-class');
+        const indicator = document.getElementById('selected-rombel-indicator');
+        if (hiddenInput) hiddenInput.value = rombelName;
+        if (indicator) {
+          indicator.textContent = `✓ ${rombelName}`;
+          indicator.className = "text-[11px] font-extrabold px-2.5 py-0.5 rounded-md bg-emerald-100 text-emerald-800 border border-emerald-200";
+        }
+
+        document.querySelectorAll('.rombel-pill').forEach(btn => {
+          btn.classList.toggle('selected', btn.getAttribute('data-rombel') === rombelName);
+        });
+      }
+
+      function renderPurposeCards() {
+        const purposeGrid = document.getElementById('purpose-selector-grid');
+        if (!purposeGrid) return;
+
+        purposeGrid.innerHTML = CONFIG.tujuanList.map(tujuan => `
+          <div data-purpose="${escapeHTML(tujuan.label)}"
+               onclick="App.selectPurpose('${escapeHTML(tujuan.label)}')"
+               class="purpose-card relative p-2.5 sm:p-3 rounded-2xl bg-white cursor-pointer flex flex-col justify-between gap-1.5">
+            <div class="flex items-center justify-between gap-1.5">
+              <span class="text-2xl">${tujuan.ikon}</span>
+              <span class="px-2 py-0.5 rounded-lg text-[11px] font-black shadow-2xs ${tujuan.warnaPoin}">
+                +${tujuan.poin} Poin
+              </span>
+            </div>
+            <div>
+              <div class="text-xs sm:text-[13px] font-extrabold text-slate-800 leading-snug">
+                ${escapeHTML(tujuan.label)}
+              </div>
+              <div class="text-[10px] text-slate-500 mt-0.5">
+                ${escapeHTML(tujuan.deskripsi)}
+              </div>
+            </div>
+            <span class="purpose-check opacity-0 scale-75 transition-all absolute bottom-2 right-2 w-5 h-5 rounded-full bg-blue-600 text-white text-[10px] flex items-center justify-center font-black">
+              ✓
+            </span>
+          </div>
+        `).join('');
+      }
+
+      function selectPurpose(purposeLabel) {
+        const tujuanObj = CONFIG.tujuanList.find(t => t.label === purposeLabel);
+        const pitch = tujuanObj ? 550 + tujuanObj.poin * 110 : 660;
+        SoundFX.playClickChime(pitch);
+
+        document.getElementById('selected-purpose').value = purposeLabel;
+        document.querySelectorAll('.purpose-card').forEach(card => {
+          card.classList.toggle('selected', card.getAttribute('data-purpose') === purposeLabel);
+        });
+      }
+
+      function updateStudentDatalist() {
+        const datalist = document.getElementById('student-history-list');
+        if (!datalist) return;
+        const uniqueNames = [...new Set(visits.map(v => v.nama))].sort();
+        datalist.innerHTML = uniqueNames
+          .map(name => `<option value="${escapeHTML(name)}"></option>`)
+          .join('');
+      }
+
+      function autoFillStudentClass(typedName) {
+        if (!typedName || typedName.trim().length < 2) return;
+        const clean = typedName.trim().toLowerCase();
+        const match = visits.find(v => v.nama.toLowerCase() === clean);
+        if (match && match.kelas) {
+          const grade = getGradeForRombel(match.kelas);
+          selectGrade(grade, true);
+          selectRombel(match.kelas, true);
+        }
+      }
+
+      // -----------------------------------------------------------------------
+      // SUBMIT FORM ABSEN KUNJUNGAN
+      // -----------------------------------------------------------------------
+      function handleCheckinSubmit(event) {
+        event.preventDefault();
+
+        const nameInput = document.getElementById('visitor-name');
+        const classInput = document.getElementById('selected-class');
+        const purposeInput = document.getElementById('selected-purpose');
+        const noteInput = document.getElementById('visitor-note');
+
+        const nama = nameInput.value.trim();
+        const kelas = classInput.value.trim();
+        const tujuan = purposeInput.value.trim();
+        const catatan = noteInput.value.trim();
+
+        if (!nama) {
+          showToast("Silakan ketik nama lengkapmu terlebih dahulu.", "warning");
+          nameInput.focus();
+          return;
+        }
+        if (!kelas) {
+          showToast("Silakan pilih Tingkat dan Rombel Kelasmu terlebih dahulu.", "warning");
+          return;
+        }
+        if (!tujuan) {
+          showToast("Silakan pilih Kegiatan di perpustakaan untuk mendapatkan poin.", "warning");
+          return;
+        }
+
+        const tujuanObj = CONFIG.tujuanList.find(t => t.label === tujuan);
+        const poinDidapat = tujuanObj ? tujuanObj.poin : 1;
+
+        const now = new Date();
+        const waktu = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }).replace(/\./g, ':');
+        const formattedName = nama.replace(/\b\w/g, char => char.toUpperCase());
+
+        const newRecord = {
+          id: `v_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
+          tanggal: getTodayISO(),
+          waktu: waktu,
+          nama: formattedName,
+          kelas: kelas,
+          tujuan: tujuan,
+          poin: poinDidapat,
+          catatan: catatan
+        };
+
+        visits.unshift(newRecord);
+        saveVisitsToStorage();
+
+        // Reset input form
+        nameInput.value = "";
+        noteInput.value = "";
+        classInput.value = "";
+        purposeInput.value = "";
+
+        const indicator = document.getElementById('selected-rombel-indicator');
+        if (indicator) {
+          indicator.textContent = "Belum dipilih";
+          indicator.className = "text-[11px] font-extrabold px-2 py-0.5 rounded-md bg-slate-200 text-slate-600";
+        }
+        document.querySelectorAll('.rombel-pill').forEach(el => el.classList.remove('selected'));
+        document.querySelectorAll('.purpose-card').forEach(el => el.classList.remove('selected'));
+
+        // Efek suara ceria & ucapan suara sapaan + animasi pop-up poin
+        SoundFX.playSuccessFanfare(poinDidapat);
+        SoundFX.speakReward(formattedName, poinDidapat);
+        triggerRewardCelebration(formattedName, poinDidapat);
+
+        updateStudentDatalist();
+        refreshAllViews();
+
+        showToast(`Hore ${formattedName} (${kelas})! Kamu mendapat +${poinDidapat} Poin!`, "success");
+        nameInput.focus();
+      }
+
+      function triggerRewardCelebration(studentName, points) {
+        const layer = document.getElementById('reward-celebration-layer');
+        if (!layer) return;
+
+        const banner = document.createElement('div');
+        banner.className = "reward-burst fixed top-20 left-1/2 px-5 py-3.5 rounded-3xl bg-gradient-to-r from-emerald-500 via-teal-500 to-amber-400 text-white shadow-2xl border-4 border-white flex items-center gap-3.5";
+        banner.innerHTML = `
+          <div class="w-14 h-12 rounded-2xl bg-white/95 flex items-center justify-center shrink-0 shadow-sm overflow-hidden">
+            <svg viewBox="0 0 80 68" class="w-full h-full" aria-hidden="true">
+              <circle cx="14" cy="14" r="2.5" fill="#f59e0b" class="anim-star-twinkle"/>
+              <circle cx="66" cy="12" r="2.5" fill="#f59e0b" class="anim-star-twinkle"/>
+              <g class="anim-kid-float">
+                <circle cx="26" cy="32" r="9.5" fill="#fed7aa"/>
+                <path d="M17 28 Q17 19 26 19 Q35 19 35 28 Z" fill="#0f172a"/>
+                <rect x="17" y="27" width="18" height="2" rx="1" fill="#fbbf24"/>
+                <path d="M23 36 Q26 39 29 36" stroke="#9a3412" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+                <path d="M15 56 C15 45 37 45 37 56 Z" fill="#10b981"/>
+              </g>
+              <g class="anim-kid-float-delay">
+                <path d="M42 34 C42 20 67 20 67 34 L69 56 L40 56 Z" fill="#f472b6"/>
+                <circle cx="54.5" cy="32" r="9" fill="#fed7aa"/>
+                <path d="M51.5 36 Q54.5 39 57.5 36" stroke="#9a3412" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+              </g>
+              <text x="40" y="16" text-anchor="middle" font-size="13">⭐</text>
+            </svg>
+          </div>
+          <div>
+            <div class="text-xs font-black uppercase tracking-wider text-amber-100">MasyaAllah, Hebat ${escapeHTML(studentName)}!</div>
+            <div class="text-lg sm:text-2xl font-black text-white drop-shadow-xs">+${points} Poin Bintang Literasi!</div>
+          </div>
+        `;
+        layer.appendChild(banner);
+        setTimeout(() => banner.remove(), 2500);
+      }
+
+      // -----------------------------------------------------------------------
+      // RENDER PANEL HARI INI & KLASEMEN SINGKAT DI TAB 1
+      // -----------------------------------------------------------------------
+      function renderTodayOverview() {
+        const todayStr = getTodayISO();
+        const todayVisits = visits.filter(v => v.tanggal === todayStr);
+        const todayPoints = todayVisits.reduce((sum, v) => sum + getPointsForPurpose(v.tujuan, v.poin), 0);
+
+        document.getElementById('quick-today-visitors').textContent = todayVisits.length;
+        document.getElementById('quick-today-points').textContent = `+${todayPoints}`;
+        document.getElementById('quick-total-visitors').textContent = visits.length;
+        document.getElementById('today-list-badge').textContent = `${todayVisits.length} Siswa`;
+
+        const listEl = document.getElementById('today-recent-list');
+        const emptyEl = document.getElementById('today-empty-state');
+
+        if (todayVisits.length === 0) {
+          listEl.innerHTML = "";
+          emptyEl.classList.remove('hidden');
+        } else {
+          emptyEl.classList.add('hidden');
+          listEl.innerHTML = todayVisits.map(item => {
+            const tObj = CONFIG.tujuanList.find(t => t.label === item.tujuan);
+            const ikon = tObj ? tObj.ikon : "📌";
+            const badgeClass = tObj ? tObj.warnaBadge : "bg-slate-100 text-slate-800 border-slate-200";
+            const poin = getPointsForPurpose(item.tujuan, item.poin);
+
+            return `
+              <div class="flex items-center justify-between gap-2.5 p-2.5 rounded-2xl bg-slate-50 hover:bg-blue-50/60 border border-slate-200/70 transition">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <span class="w-9 h-9 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-lg shrink-0">
+                    ${ikon}
+                  </span>
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                      <span class="font-extrabold text-slate-800 text-xs sm:text-sm truncate">${escapeHTML(item.nama)}</span>
+                      <span class="px-2 py-0.5 rounded-md bg-indigo-100 text-indigo-700 text-[10px] sm:text-[11px] font-bold shrink-0">
+                        ${escapeHTML(item.kelas)}
+                      </span>
+                    </div>
+                    <div class="text-[11px] text-slate-500 mt-0.5 truncate">
+                      <span>${escapeHTML(item.waktu)}</span> • <span>${escapeHTML(item.tujuan)}</span>
+                      ${item.catatan ? ` • <em>"${escapeHTML(item.catatan)}"</em>` : ""}
+                    </div>
+                  </div>
+                </div>
+                <span class="px-2 py-1 rounded-xl text-[11px] font-black border shrink-0 ${badgeClass}">
+                  +${poin} Poin
+                </span>
+              </div>
+            `;
+          }).join('');
+        }
+
+        // Mini Top 3 Leaderboard
+        const miniBoardEl = document.getElementById('mini-leaderboard');
+        if (miniBoardEl) {
+          const topStudents = computeStudentLeaderboard().slice(0, 3);
+          if (topStudents.length === 0) {
+            miniBoardEl.innerHTML = `
+              <div class="col-span-3 text-xs text-amber-800/80 text-center py-1">
+                Belum ada perolehan poin siswa. Ayo mulai absen!
+              </div>
+            `;
+          } else {
+            const medals = ["🥇", "🥈", "🥉"];
+            miniBoardEl.innerHTML = topStudents.map((s, idx) => `
+              <div class="bg-white/95 rounded-xl p-2 border border-amber-200/80 flex items-center gap-2 shadow-2xs">
+                <span class="text-lg shrink-0">${medals[idx]}</span>
+                <div class="min-w-0">
+                  <div class="text-xs font-black text-slate-800 truncate">${escapeHTML(s.nama)}</div>
+                  <div class="text-[10px] font-bold text-amber-700 truncate">${escapeHTML(s.kelas)} • ⭐ ${s.totalPoin} Poin</div>
+                </div>
+              </div>
+            `).join('');
+          }
+        }
+      }
+
+      // -----------------------------------------------------------------------
+      // SPREADSHEET REKAP & FILTER
+      // -----------------------------------------------------------------------
+      function populateFilters() {
+        const classSelect = document.getElementById('filter-class');
+        if (classSelect) {
+          const optGroups = CONFIG.rombelByGrade.map(g => `
+            <optgroup label="${escapeHTML(g.tingkat)}">
+              ${g.rombels.map(r => `<option value="${escapeHTML(r)}">${escapeHTML(r)}</option>`).join('')}
+            </optgroup>
+          `).join('');
+          classSelect.innerHTML = `<option value="ALL">Semua Rombel</option>${optGroups}`;
+        }
+
+        const purposeSelect = document.getElementById('filter-purpose');
+        if (purposeSelect) {
+          purposeSelect.innerHTML = `<option value="ALL">Semua Kegiatan</option>` +
+            CONFIG.tujuanList.map(t => `<option value="${escapeHTML(t.label)}">${escapeHTML(t.label)} (+${t.poin})</option>`).join('');
+        }
+      }
+
+      function setFilterToday() {
+        const dateInput = document.getElementById('filter-date');
+        if (dateInput) dateInput.value = getTodayISO();
+        renderSpreadsheetTable();
+      }
+
+      function setFilterAllDates() {
+        const dateInput = document.getElementById('filter-date');
+        if (dateInput) dateInput.value = "";
+        renderSpreadsheetTable();
+      }
+
+      function getFilteredVisits() {
+        const searchVal = (document.getElementById('filter-search')?.value || "").trim().toLowerCase();
+        const dateVal = document.getElementById('filter-date')?.value || "";
+        const classVal = document.getElementById('filter-class')?.value || "ALL";
+        const purposeVal = document.getElementById('filter-purpose')?.value || "ALL";
+
+        return visits.filter(item => {
+          const matchDate = dateVal === "" || item.tanggal === dateVal;
+          const matchClass = classVal === "ALL" || item.kelas === classVal;
+          const matchPurpose = purposeVal === "ALL" || item.tujuan === purposeVal;
+          const matchSearch = searchVal === "" ||
+            item.nama.toLowerCase().includes(searchVal) ||
+            item.kelas.toLowerCase().includes(searchVal) ||
+            (item.catatan && item.catatan.toLowerCase().includes(searchVal));
+          return matchDate && matchClass && matchPurpose && matchSearch;
+        });
+      }
+
+      function renderSpreadsheetTable() {
+        const tbody = document.getElementById('spreadsheet-table-body');
+        const tfoot = document.getElementById('spreadsheet-table-foot');
+        const emptyState = document.getElementById('spreadsheet-empty-state');
+        const filterLabel = document.getElementById('active-filter-label');
+        const printSubtitle = document.getElementById('print-subtitle');
+
+        if (!tbody) return;
+
+        const dateVal = document.getElementById('filter-date')?.value || "";
+        const todayStr = getTodayISO();
+
+        if (filterLabel) {
+          if (dateVal === todayStr) {
+            filterLabel.textContent = `Menampilkan: Hari Ini (${formatDateID(todayStr)})`;
+          } else if (dateVal === "") {
+            filterLabel.textContent = "Menampilkan: Seluruh Riwayat Kunjungan";
+          } else {
+            filterLabel.textContent = `Menampilkan: ${formatDateID(dateVal)}`;
+          }
+        }
+
+        if (printSubtitle) {
+          printSubtitle.textContent = dateVal
+            ? `Tanggal: ${formatDateID(dateVal)}`
+            : `Rekap Seluruh Kunjungan & Poin Literasi (Dicetak: ${formatDateID(todayStr)})`;
+        }
+
+        const filtered = getFilteredVisits();
+        const totalPoints = filtered.reduce((acc, item) => acc + getPointsForPurpose(item.tujuan, item.poin), 0);
+
+        document.getElementById('sheet-total-visits').textContent = `${filtered.length} Kunjungan`;
+        document.getElementById('sheet-total-points').textContent = `⭐ ${totalPoints} Poin`;
+
+        if (filtered.length === 0) {
+          tbody.innerHTML = "";
+          if (tfoot) tfoot.classList.add('hidden');
+          if (emptyState) emptyState.classList.remove('hidden');
+          return;
+        }
+
+        if (tfoot) tfoot.classList.remove('hidden');
+        if (emptyState) emptyState.classList.add('hidden');
+
+        tbody.innerHTML = filtered.map((item, idx) => {
+          const tujuanObj = CONFIG.tujuanList.find(t => t.label === item.tujuan);
+          const badgeClass = tujuanObj ? tujuanObj.warnaBadge : "bg-slate-100 text-slate-800 border-slate-200";
+          const ikon = tujuanObj ? tujuanObj.ikon : "📌";
+          const poin = getPointsForPurpose(item.tujuan, item.poin);
+
+          return `
+            <tr class="transition">
+              <td class="py-2 px-2 text-center font-bold text-slate-500 bg-slate-50/80">${idx + 1}</td>
+              <td class="py-2 px-3 whitespace-nowrap font-medium text-slate-700">${escapeHTML(item.tanggal)}</td>
+              <td class="py-2 px-3 whitespace-nowrap font-bold text-slate-700 tabular-nums">${escapeHTML(item.waktu)}</td>
+              <td class="py-2 px-3 font-extrabold text-slate-800">${escapeHTML(item.nama)}</td>
+              <td class="py-2 px-3 whitespace-nowrap">
+                <span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">
+                  ${escapeHTML(item.kelas)}
+                </span>
+              </td>
+              <td class="py-2 px-3">
+                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-xs font-bold border ${badgeClass}">
+                  <span>${ikon}</span>
+                  <span>${escapeHTML(item.tujuan)}</span>
+                </span>
+              </td>
+              <td class="py-2 px-3 text-center whitespace-nowrap">
+                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-black bg-amber-100 text-amber-900 border border-amber-300">
+                  +${poin} Poin
+                </span>
+              </td>
+              <td class="py-2 px-3 text-slate-600 text-xs">${item.catatan ? escapeHTML(item.catatan) : "-"}</td>
+              <td class="py-2 px-2 text-center no-print">
+                <button onclick="App.confirmDeleteVisit('${item.id}', '${escapeHTML(item.nama)}')"
+                        title="Hapus baris ini"
+                        class="p-1 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                  </svg>
+                </button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      // -----------------------------------------------------------------------
+      // PERHITUNGAN KLASEMEN SISWA & GRAFIK STATISTIK
+      // -----------------------------------------------------------------------
+      function computeStudentLeaderboard() {
+        const studentMap = {};
+        visits.forEach(v => {
+          const klsLower = (v.kelas || "").toLowerCase();
+          if (klsLower.includes("guru") || klsLower.includes("tamu")) return;
+
+          const key = `${v.nama.toLowerCase()}|${v.kelas}`;
+          if (!studentMap[key]) {
+            studentMap[key] = {
+              nama: v.nama,
+              kelas: v.kelas,
+              kunjungan: 0,
+              totalPoin: 0
+            };
+          }
+          studentMap[key].kunjungan += 1;
+          studentMap[key].totalPoin += getPointsForPurpose(v.tujuan, v.poin);
+        });
+
+        return Object.values(studentMap).sort((a, b) => {
+          if (b.totalPoin !== a.totalPoin) return b.totalPoin - a.totalPoin;
+          return b.kunjungan - a.kunjungan;
+        });
+      }
+
+      function renderStatistics() {
+        const todayStr = getTodayISO();
+        const todayVisits = visits.filter(v => v.tanggal === todayStr);
+        const todayPoints = todayVisits.reduce((s, v) => s + getPointsForPurpose(v.tujuan, v.poin), 0);
+        const totalPointsAll = visits.reduce((s, v) => s + getPointsForPurpose(v.tujuan, v.poin), 0);
+
+        document.getElementById('stat-today').textContent = todayVisits.length;
+        document.getElementById('stat-today-pts').textContent = `+${todayPoints} Poin hari ini`;
+        document.getElementById('stat-total-all').textContent = visits.length;
+        document.getElementById('stat-total-pts-all').textContent = `Total ${totalPointsAll} Poin Literasi`;
+
+        // Hitung per rombel spesifik untuk mencari rombel teraktif
+        const rombelStats = {};
+        visits.forEach(v => {
+          if (!rombelStats[v.kelas]) rombelStats[v.kelas] = { count: 0, points: 0 };
+          rombelStats[v.kelas].count += 1;
+          rombelStats[v.kelas].points += getPointsForPurpose(v.tujuan, v.poin);
+        });
+
+        let topRombel = "-";
+        let topRombelCount = 0;
+        let topRombelPts = 0;
+        Object.entries(rombelStats).forEach(([rmb, obj]) => {
+          if (obj.count > topRombelCount) {
+            topRombelCount = obj.count;
+            topRombelPts = obj.points;
+            topRombel = rmb;
+          }
+        });
+        document.getElementById('stat-top-class').textContent = topRombelCount > 0 ? topRombel : "-";
+        document.getElementById('stat-top-class-count').textContent = `${topRombelCount} kunjungan (${topRombelPts} poin)`;
+
+        // Juara Poin Literasi
+        const leaderboard = computeStudentLeaderboard();
+        if (leaderboard.length > 0) {
+          document.getElementById('stat-top-student').textContent = leaderboard[0].nama;
+          document.getElementById('stat-top-student-pts').textContent = `⭐ ${leaderboard[0].totalPoin} Poin (${leaderboard[0].kelas})`;
+        } else {
+          document.getElementById('stat-top-student').textContent = "-";
+          document.getElementById('stat-top-student-pts').textContent = "0 Poin Bintang";
+        }
+
+        // 1. Grafik Tren Perkembangan Kunjungan 14 Hari Terakhir
+        renderDailyTrendChart();
+
+        // 2. Grafik per Tingkat Kelas (Kelas 1 - 6 & Guru/Tamu)
+        const chartGradeEl = document.getElementById('chart-by-grade');
+        if (chartGradeEl) {
+          const gradeTotals = CONFIG.rombelByGrade.map(g => {
+            const matching = visits.filter(v => g.rombels.includes(v.kelas));
+            return {
+              label: g.tingkat,
+              count: matching.length,
+              points: matching.reduce((s, v) => s + getPointsForPurpose(v.tujuan, v.poin), 0)
+            };
+          });
+          const maxGradeCount = Math.max(...gradeTotals.map(g => g.count), 1);
+
+          chartGradeEl.innerHTML = gradeTotals.map(g => {
+            const pct = Math.round((g.count / maxGradeCount) * 100);
+            return `
+              <div>
+                <div class="flex justify-between text-[11px] font-bold mb-0.5">
+                  <span class="text-slate-700">${escapeHTML(g.label)}</span>
+                  <span class="text-blue-700">${g.count}x <span class="text-amber-600">(⭐${g.points})</span></span>
+                </div>
+                <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                  <div class="bar-fill h-full bg-gradient-to-r from-blue-500 to-indigo-600 rounded-full" style="width: ${pct}%"></div>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+
+        // 3. Grafik Sebaran Kegiatan & Reward
+        const chartPurposeEl = document.getElementById('chart-by-purpose');
+        if (chartPurposeEl) {
+          const totalVisits = visits.length || 1;
+          const colors = [
+            "from-sky-400 to-blue-500",
+            "from-emerald-400 to-teal-600",
+            "from-amber-400 to-orange-500"
+          ];
+          chartPurposeEl.innerHTML = CONFIG.tujuanList.map((tObj, idx) => {
+            const matching = visits.filter(v => v.tujuan === tObj.label);
+            const count = matching.length;
+            const pts = matching.reduce((s, v) => s + getPointsForPurpose(v.tujuan, v.poin), 0);
+            const pct = visits.length > 0 ? Math.round((count / totalVisits) * 100) : 0;
+
+            return `
+              <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/70">
+                <div class="flex items-center justify-between text-[11px] font-bold mb-1">
+                  <span class="text-slate-800 flex items-center gap-1 truncate">
+                    <span>${tObj.ikon}</span>
+                    <span class="truncate">${escapeHTML(tObj.label)}</span>
+                  </span>
+                  <span class="text-slate-700 shrink-0">${count}x (${pct}%)</span>
+                </div>
+                <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+                  <div class="bar-fill h-full bg-gradient-to-r ${colors[idx % colors.length]} rounded-full" style="width: ${pct}%"></div>
+                </div>
+                <div class="text-[10px] font-bold text-amber-700 mt-1 text-right">
+                  Total ⭐ ${pts} Poin (+${tObj.poin}/absen)
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+
+        // 4. Klasemen Bintang Literasi
+        const topReadersEl = document.getElementById('top-readers-list');
+        if (topReadersEl) {
+          const topList = leaderboard.slice(0, 10);
+          if (topList.length === 0) {
+            topReadersEl.innerHTML = `
+              <div class="text-xs text-amber-800/80 bg-white/70 rounded-2xl p-4 text-center">
+                Belum ada data poin siswa. Isi absen untuk melihat peringkat Bintang Literasi!
+              </div>
+            `;
+          } else {
+            const medals = ["🥇", "🥈", "🥉", "4", "5", "6", "7", "8", "9", "10"];
+            topReadersEl.innerHTML = topList.map((s, idx) => `
+              <div class="flex items-center justify-between bg-white/95 px-3 py-2 rounded-2xl border border-amber-200/80 shadow-2xs">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="w-6 h-6 rounded-lg ${idx < 3 ? 'bg-amber-100 text-sm' : 'bg-slate-100 text-[11px] font-black text-slate-600'} flex items-center justify-center shrink-0">
+                    ${medals[idx]}
+                  </span>
+                  <div class="truncate">
+                    <div class="text-xs font-extrabold text-slate-800 truncate">${escapeHTML(s.nama)}</div>
+                    <div class="text-[10px] font-medium text-slate-500 truncate">${escapeHTML(s.kelas)} • ${s.kunjungan}x</div>
+                  </div>
+                </div>
+                <span class="px-2 py-0.5 rounded-lg bg-amber-400/25 border border-amber-300 text-amber-950 text-[11px] font-black shrink-0">
+                  ⭐ ${s.totalPoin}
+                </span>
+              </div>
+            `).join('');
+          }
+        }
+      }
+
+      function renderDailyTrendChart() {
+        const container = document.getElementById('chart-daily-trend');
+        if (!container) return;
+
+        const days = [];
+        for (let i = 13; i >= 0; i--) {
+          const iso = getPastDateISO(i);
+          const dayVisits = visits.filter(v => v.tanggal === iso);
+          const dayPoints = dayVisits.reduce((s, v) => s + getPointsForPurpose(v.tujuan, v.poin), 0);
+          days.push({
+            iso,
+            label: formatShortDateID(iso),
+            fullDate: formatDateID(iso),
+            count: dayVisits.length,
+            points: dayPoints,
+            isToday: i === 0
+          });
+        }
+
+        const maxCount = Math.max(...days.map(d => d.count), 1);
+
+        container.innerHTML = `
+          <div class="min-w-[600px] h-full min-h-[145px] grid gap-1.5 items-end pt-5 px-2 bg-slate-50/80 rounded-2xl border border-slate-100" style="grid-template-columns: repeat(14, minmax(0, 1fr));">
+            ${days.map(d => {
+              const heightPct = d.count > 0 ? Math.max(Math.round((d.count / maxCount) * 100), 12) : 5;
+              const barColor = d.isToday
+                ? "from-emerald-400 to-teal-600 ring-2 ring-emerald-300"
+                : d.count > 0
+                  ? "from-blue-400 to-indigo-600 hover:from-amber-400 hover:to-orange-500"
+                  : "from-slate-200 to-slate-300";
+
+              return `
+                <div class="flex flex-col items-center h-full justify-end group cursor-pointer"
+                     onmouseenter="App.updateTrendInfo('${escapeHTML(d.fullDate)}', ${d.count}, ${d.points})"
+                     onclick="App.updateTrendInfo('${escapeHTML(d.fullDate)}', ${d.count}, ${d.points})">
+                  <span class="text-[10px] font-black ${d.count > 0 ? 'text-slate-700' : 'text-slate-400'} mb-0.5">
+                    ${d.count}
+                  </span>
+                  <div class="w-full max-w-[26px] rounded-t-lg bg-gradient-to-t ${barColor} bar-fill transition-all"
+                       style="height: ${heightPct}%;">
+                  </div>
+                  <span class="text-[9px] font-bold mt-1.5 pb-1 ${d.isToday ? 'text-emerald-700 underline' : 'text-slate-500'} whitespace-nowrap">
+                    ${d.isToday ? 'Hari Ini' : d.label}
+                  </span>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+      }
+
+      function updateTrendInfo(fullDate, count, points) {
+        const infoEl = document.getElementById('trend-hover-info');
+        if (infoEl) {
+          infoEl.innerHTML = `📅 ${escapeHTML(fullDate)}: <strong>${count} Pengunjung</strong> (⭐ ${points} Poin)`;
+        }
+      }
+
+      // -----------------------------------------------------------------------
+      // HAPUS & REFRESH
+      // -----------------------------------------------------------------------
+      function confirmDeleteVisit(id, nama) {
+        openModal({
+          title: "Hapus Catatan Kunjungan?",
+          message: `Apakah Anda yakin ingin menghapus data absen atas nama "${nama}"?`,
+          icon: "🗑️",
+          confirmText: "Ya, Hapus",
+          confirmColor: "bg-rose-600 hover:bg-rose-700",
+          onConfirm: () => {
+            visits = visits.filter(v => v.id !== id);
+            saveVisitsToStorage();
+            updateStudentDatalist();
+            refreshAllViews();
+            showToast("Catatan kunjungan berhasil dihapus.", "info");
+          }
+        });
+      }
+
+      function refreshAllViews() {
+        const todayStr = getTodayISO();
+        const todayCount = visits.filter(v => v.tanggal === todayStr).length;
+        const totalPointsAll = visits.reduce((s, v) => s + getPointsForPurpose(v.tujuan, v.poin), 0);
+
+        const badgeToday = document.getElementById('badge-today-count');
+        const totalRecords = document.getElementById('total-records-count');
+        const totalPtsEl = document.getElementById('total-points-all-count');
+
+        if (badgeToday) badgeToday.textContent = todayCount;
+        if (totalRecords) totalRecords.textContent = visits.length;
+        if (totalPtsEl) totalPtsEl.textContent = `${totalPointsAll} Poin`;
+
+        renderTodayOverview();
+        renderSpreadsheetTable();
+        renderStatistics();
+      }
+
+      // -----------------------------------------------------------------------
+      // EKSPOR CSV & CETAK
+      // -----------------------------------------------------------------------
+      function exportToCSV() {
+        if (visits.length === 0) {
+          showToast("Belum ada data kunjungan untuk diunduh.", "warning");
+          return;
+        }
+
+        const headers = ["No", "Tanggal", "Waktu", "Nama Pengunjung", "Rombel Kelas", "Aktivitas / Tujuan", "Poin Reward", "Catatan / Judul Buku"];
+        const rows = visits.map((v, idx) => {
+          const poin = getPointsForPurpose(v.tujuan, v.poin);
+          return [
+            idx + 1,
+            v.tanggal,
+            v.waktu,
+            `"${(v.nama || "").replace(/"/g, '""')}"`,
+            `"${(v.kelas || "").replace(/"/g, '""')}"`,
+            `"${(v.tujuan || "").replace(/"/g, '""')}"`,
+            poin,
+            `"${(v.catatan || "-").replace(/"/g, '""')}"`
+          ];
+        });
+
+        const totalPoints = visits.reduce((s, v) => s + getPointsForPurpose(v.tujuan, v.poin), 0);
+        rows.push(["", "", "", "", "", "TOTAL KESELURUHAN", totalPoints, `${visits.length} Kunjungan`]);
+
+        const csvContent = "\uFEFF" + [headers.join(","), ...rows.map(r => r.join(","))].join("\n");
+        const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+
+        const link = document.createElement("a");
+        const fileName = `Rekap_Perpustakaan_SD_${getTodayISO()}.csv`;
+        link.setAttribute("href", url);
+        link.setAttribute("download", fileName);
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+
+        showToast(`Berhasil mengunduh ${fileName}!`, "success");
+      }
+
+      function printVisitorTable() {
+        switchTab('tab-spreadsheet');
+        setTimeout(() => {
+          window.print();
+        }, 150);
+      }
+
+      // -----------------------------------------------------------------------
+      // DATA DEMO & RESET
+      // -----------------------------------------------------------------------
+      function seedDemoData() {
+        const samplePool = [
+          { nama: "Alya Putri Ramadhani", kelas: "Kelas 4 Biola", tujuan: "Peminjaman Buku", poin: 3, catatan: "Ensiklopedia Hewan Laut" },
+          { nama: "Bima Sakti Nugroho", kelas: "Kelas 5 Abu Bakar", tujuan: "Berkunjung dan Membaca Buku", poin: 2, catatan: "Petualangan Laskar Pelangi" },
+          { nama: "Citra Kirana Dewi", kelas: "Kelas 2 Sunflower", tujuan: "Bermain", poin: 1, catatan: "Puzzle Peta Indonesia" },
+          { nama: "Dimas Pratama", kelas: "Kelas 6 Andromeda", tujuan: "Peminjaman Buku", poin: 3, catatan: "Atlas Dunia & Tata Surya" },
+          { nama: "Eka Saputra", kelas: "Kelas 3 Jellyfish", tujuan: "Berkunjung dan Membaca Buku", poin: 2, catatan: "Komik Sains Anak" },
+          { nama: "Farhan Maulana", kelas: "Kelas 1 Apple", tujuan: "Bermain", poin: 1, catatan: "Kartu Huruf Bergambar" },
+          { nama: "Gita Cahyani", kelas: "Kelas 4 Angklung", tujuan: "Peminjaman Buku", poin: 3, catatan: "Cerita Rakyat Nusantara" },
+          { nama: "Hafiz Ramadhan", kelas: "Kelas 5 Umar Bin Khattab", tujuan: "Berkunjung dan Membaca Buku", poin: 2, catatan: "Majalah Sains Anak" },
+          { nama: "Nadia Azzahra", kelas: "Kelas 6 Bima Sakti", tujuan: "Peminjaman Buku", poin: 3, catatan: "Biografi Tokoh Bangsa" },
+          { nama: "Rafi Alfarizi", kelas: "Kelas 1 Strawberry", tujuan: "Berkunjung dan Membaca Buku", poin: 2, catatan: "Dongeng Nusantara" }
+        ];
+
+        const demoRecords = [];
+        for (let dayOffset = 0; dayOffset < 10; dayOffset++) {
+          const dateStr = getPastDateISO(dayOffset);
+          const countForDay = dayOffset === 0 ? 5 : (dayOffset % 3) + 2;
+          for (let j = 0; j < countForDay; j++) {
+            const template = samplePool[(dayOffset * 2 + j) % samplePool.length];
+            demoRecords.push({
+              id: `demo_${Date.now()}_${dayOffset}_${j}`,
+              tanggal: dateStr,
+              waktu: `0${8 + (j % 3)}:${String(10 + (j * 13) % 45).padStart(2, '0')}`,
+              nama: template.nama,
+              kelas: template.kelas,
+              tujuan: template.tujuan,
+              poin: template.poin,
+              catatan: template.catatan
+            });
+          }
+        }
+
+        visits = [...demoRecords, ...visits];
+        saveVisitsToStorage();
+        updateStudentDatalist();
+        setFilterAllDates();
+        refreshAllViews();
+        SoundFX.playSuccessFanfare(3);
+        showToast("Data contoh 10 hari terakhir dengan rombel lengkap berhasil dimuat!", "success");
+      }
+
+      function confirmClearAllData() {
+        if (visits.length === 0) {
+          showToast("Data sudah kosong, tidak ada yang perlu dihapus.", "info");
+          return;
+        }
+
+        openModal({
+          title: "Konfirmasi Hapus Semua Data (1/2)",
+          message: `Terdapat ${visits.length} baris kunjungan tersimpan. Sebaiknya unduh file CSV terlebih dahulu sebelum menghapus seluruh data.`,
+          icon: "⚠️",
+          confirmText: "Lanjutkan",
+          confirmColor: "bg-amber-600 hover:bg-amber-700",
+          onConfirm: () => {
+            setTimeout(() => {
+              openModal({
+                title: "Hapus Permanen Semua Data? (2/2)",
+                message: "Tindakan ini akan mengosongkan seluruh riwayat kunjungan dan klasemen poin literasi.",
+                icon: "🚨",
+                confirmText: "Ya, Kosongkan Semua",
+                confirmColor: "bg-rose-600 hover:bg-rose-700",
+                onConfirm: () => {
+                  visits = [];
+                  saveVisitsToStorage();
+                  updateStudentDatalist();
+                  refreshAllViews();
+                  showToast("Seluruh data kunjungan berhasil dikosongkan.", "info");
+                }
+              });
+            }, 200);
+          }
+        });
+      }
+
+      // -----------------------------------------------------------------------
+      // MODAL & TOAST NOTIFIKASI
+      // -----------------------------------------------------------------------
+      function openModal({ title, message, icon = "ℹ️", showInput = false, defaultValue = "", confirmText = "Ya", confirmColor = "bg-blue-600 hover:bg-blue-700", onConfirm }) {
+        const modal = document.getElementById('custom-modal');
+        const titleEl = document.getElementById('modal-title');
+        const msgEl = document.getElementById('modal-message');
+        const iconEl = document.getElementById('modal-icon');
+        const inputWrap = document.getElementById('modal-input-wrapper');
+        const inputEl = document.getElementById('modal-input');
+        const confirmBtn = document.getElementById('modal-confirm-btn');
+
+        titleEl.textContent = title;
+        msgEl.textContent = message;
+        iconEl.textContent = icon;
+        confirmBtn.textContent = confirmText;
+        confirmBtn.className = `px-5 py-2.5 rounded-xl text-white text-sm font-bold shadow-sm transition cursor-pointer ${confirmColor}`;
+
+        if (showInput) {
+          inputWrap.classList.remove('hidden');
+          inputEl.value = defaultValue;
+        } else {
+          inputWrap.classList.add('hidden');
+        }
+
+        confirmBtn.onclick = () => {
+          const val = showInput ? inputEl.value : null;
+          closeModal();
+          if (typeof onConfirm === 'function') onConfirm(val);
+        };
+
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+
+        if (showInput) setTimeout(() => inputEl.focus(), 50);
+      }
+
+      function closeModal() {
+        const modal = document.getElementById('custom-modal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+
+      function showToast(message, type = "success") {
+        const container = document.getElementById('toast-container');
+        if (!container) return;
+
+        const styles = {
+          success: "bg-emerald-600 text-white border-emerald-500",
+          warning: "bg-amber-500 text-white border-amber-400",
+          error: "bg-rose-600 text-white border-rose-500",
+          info: "bg-slate-800 text-white border-slate-700"
+        };
+        const icons = { success: "✅", warning: "⚠️", error: "❌", info: "ℹ️" };
+
+        const toast = document.createElement('div');
+        toast.className = `flex items-center gap-2 px-4 py-2.5 rounded-2xl shadow-xl border text-xs sm:text-sm font-bold transition-all duration-300 transform translate-y-2 opacity-0 ${styles[type] || styles.info}`;
+        toast.innerHTML = `<span class="text-base">${icons[type] || "ℹ️"}</span><span>${escapeHTML(message)}</span>`;
+
+        container.appendChild(toast);
+        requestAnimationFrame(() => toast.classList.remove('translate-y-2', 'opacity-0'));
+
+        setTimeout(() => {
+          toast.classList.add('opacity-0', 'translate-y-2');
+          setTimeout(() => toast.remove(), 300);
+        }, 3200);
+      }
+
+      return {
+        init,
+        switchTab,
+        editLibraryName,
+        saveLibraryNameFromSettings,
+        toggleSound,
+        selectGrade,
+        selectRombel,
+        selectPurpose,
+        autoFillStudentClass,
+        handleCheckinSubmit,
+        renderSpreadsheetTable,
+        setFilterToday,
+        setFilterAllDates,
+        confirmDeleteVisit,
+        updateTrendInfo,
+        exportToCSV,
+        printVisitorTable,
+        seedDemoData,
+        confirmClearAllData,
+        closeModal
+      };
+    })();
+
+    window.addEventListener('DOMContentLoaded', () => {
+      App.init();
+    });
+  </script>
+</body>
+</html>
