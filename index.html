@@ -329,7 +329,7 @@
                     onclick="App.editLibraryName()" 
                     title="Klik untuk mengubah nama perpustakaan"
                     class="text-base sm:text-xl font-black tracking-tight editable-title truncate">
-                  Perpustakaan SD Muda Tusida
+                  Perpustakaan Arunika SD Kreatif Muhammadiyah 2 Tulangan Sidoarjo
                 </h1>
                 <button onclick="App.editLibraryName()" 
                         title="Ubah Nama Perpustakaan"
@@ -870,6 +870,11 @@
                   🔗 Simpan &amp; Hubungkan
                 </button>
               </div>
+              <label for="cloud-webapp-token" class="block text-xs font-extrabold text-blue-950 mt-3 mb-1.5">
+                Token Akses (sama dengan TOKEN di skrip Apps Script)
+              </label>
+              <input type="password" id="cloud-webapp-token" autocomplete="off" placeholder="Token rahasia"
+                     class="w-full px-3.5 py-2.5 text-xs sm:text-sm font-medium rounded-xl border-2 border-blue-200 bg-white focus:border-blue-600 outline-none" />
               <div class="flex flex-wrap items-center justify-between gap-2 mt-2.5 text-[11px] text-blue-800">
                 <span id="cloud-connection-detail">Status: Belum terhubung ke Cloud (masih menggunakan penyimpanan lokal browser).</span>
                 <button onclick="App.disconnectCloud()" id="btn-disconnect-cloud" class="hidden text-rose-600 font-bold underline cursor-pointer">
@@ -1071,20 +1076,26 @@
      * tanpa perlu memasukkan URL lagi, isi properti `defaultCloudWebAppUrl` di bawah.
      */
     const CONFIG = {
-      namaPerpustakaanDefault: "Perpustakaan Ceria SD Negeri 01",
+      namaPerpustakaanDefault: "Perpustakaan Arunika SD Kreatif Muhammadiyah 2 Tulangan Sidoarjo",
       // Opsional: Tempel URL Google Apps Script Web App Anda di sini jika ingin permanen di kode
-      defaultCloudWebAppUrl: "",
+      defaultCloudWebAppUrl: "https://script.google.com/macros/s/AKfycbzYb2Xhqjtp3lZiOvxnLGq0Mos4t7t-qSFqX2cDgIdAYyKKqLxncLFFvSimWLbDBzO7Cw/exec",
+      // Opsional: token yang sama dengan TOKEN di Code.gs
+      defaultCloudToken: "",
+      // PIN admin/pustakawan untuk membuka Rekap, Pengaturan, edit & hapus. GANTI sebelum dipakai!
+      adminPin: "1234",
 
       storageKeyData: "perpustakaan_sd_visits_v4",
       storageKeyTitle: "perpustakaan_sd_title_v4",
       storageKeySound: "perpustakaan_sd_sound_v4",
       storageKeyCloudUrl: "perpustakaan_sd_cloud_url_v4",
+      storageKeyCloudToken: "perpustakaan_sd_cloud_token_v4",
+      storageKeyQueue: "perpustakaan_sd_queue_v4",
 
       rombelByGrade: [
         {
           tingkat: "Kelas 1",
           labelPendek: "Kelas 1",
-          rombels: ["Kelas 1 Apple", "Kelas 1 Grape", "Kelas 1 Strawberry", "Kelas 1 Orang"]
+          rombels: ["Kelas 1 Apple", "Kelas 1 Grape", "Kelas 1 Strawberry", "Kelas 1 Orange"]
         },
         {
           tingkat: "Kelas 2",
@@ -1104,7 +1115,7 @@
         {
           tingkat: "Kelas 5",
           labelPendek: "Kelas 5",
-          rombels: ["Kelas 5 Abu Bakar", "Kelas 5 Ustman Bin Affan", "Kelas 5 Umar Bin Khattab"]
+          rombels: ["Kelas 5 Abu Bakar", "Kelas 5 Utsman Bin Affan", "Kelas 5 Umar Bin Khattab"]
         },
         {
           tingkat: "Kelas 6",
@@ -1298,6 +1309,7 @@
      */
     const CloudSync = (() => {
       let webAppUrl = "";
+      let token = "";
       let isSyncing = false;
       let autoSyncTimer = null;
 
@@ -1306,17 +1318,37 @@
         try {
           const params = new URLSearchParams(window.location.search);
           const urlParam = params.get("cloud");
-          if (urlParam && urlParam.startsWith("https://script.google.com/")) {
+          const saved = localStorage.getItem(CONFIG.storageKeyCloudUrl);
+          const savedUrl = (saved && saved.trim()) ? saved.trim() : "";
+          // Tautan ?cloud= hanya diterima di perangkat yang belum punya URL (mencegah pengalihan data ke skrip orang lain)
+          if (urlParam && urlParam.startsWith("https://script.google.com/") && !savedUrl) {
             webAppUrl = urlParam.trim();
             localStorage.setItem(CONFIG.storageKeyCloudUrl, webAppUrl);
           } else {
-            const saved = localStorage.getItem(CONFIG.storageKeyCloudUrl);
-            webAppUrl = (saved && saved.trim()) ? saved.trim() : (CONFIG.defaultCloudWebAppUrl || "");
+            webAppUrl = savedUrl || (CONFIG.defaultCloudWebAppUrl || "");
           }
         } catch (e) {
           webAppUrl = CONFIG.defaultCloudWebAppUrl || "";
         }
+        try {
+          const t = localStorage.getItem(CONFIG.storageKeyCloudToken);
+          token = (t && t.trim()) ? t.trim() : (CONFIG.defaultCloudToken || "");
+        } catch (e) {
+          token = CONFIG.defaultCloudToken || "";
+        }
         updateStatusUI(webAppUrl ? "connecting" : "local");
+      }
+
+      function getToken() {
+        return token;
+      }
+
+      function setToken(newToken) {
+        token = (newToken || "").trim();
+        try {
+          if (token) localStorage.setItem(CONFIG.storageKeyCloudToken, token);
+          else localStorage.removeItem(CONFIG.storageKeyCloudToken);
+        } catch (e) {}
       }
 
       function getUrl() {
@@ -1328,7 +1360,9 @@
       }
 
       function setUrl(newUrl) {
+        const prevUrl = webAppUrl;
         webAppUrl = (newUrl || "").trim();
+        if (prevUrl !== webAppUrl) saveQueue([]); // antrean milik spreadsheet lama dibuang
         try {
           if (webAppUrl) {
             localStorage.setItem(CONFIG.storageKeyCloudUrl, webAppUrl);
@@ -1348,6 +1382,10 @@
 
         if (inputEl && document.activeElement !== inputEl) {
           inputEl.value = webAppUrl;
+        }
+        const tokenEl = document.getElementById("cloud-webapp-token");
+        if (tokenEl && document.activeElement !== tokenEl) {
+          tokenEl.value = token;
         }
         if (disconnectBtn) {
           disconnectBtn.classList.toggle("hidden", !isEnabled());
@@ -1382,13 +1420,16 @@
         isSyncing = true;
         updateStatusUI("syncing");
         try {
-          const fetchUrl = `${webAppUrl}${webAppUrl.includes("?") ? "&" : "?"}action=getAll&t=${Date.now()}`;
+          const fetchUrl = `${webAppUrl}${webAppUrl.includes("?") ? "&" : "?"}action=getAll&token=${encodeURIComponent(token)}&t=${Date.now()}`;
           const response = await fetch(fetchUrl, { method: "GET", redirect: "follow" });
           const data = await response.json();
           isSyncing = false;
           if (data && data.status === "ok" && Array.isArray(data.visits)) {
             updateStatusUI("online");
             return data;
+          } else if (data && data.message === "unauthorized") {
+            updateStatusUI("error", "Status: Token Cloud salah atau belum diisi. Periksa di menu Pengaturan.");
+            return null;
           } else {
             updateStatusUI("error");
             return null;
@@ -1400,29 +1441,74 @@
         }
       }
 
-      // Mengirim aksi perubahan (add, update, delete, clearAll, setTitle) ke Google Sheets
-      async function pushAction(payload) {
-        if (!isEnabled()) return false;
-        updateStatusUI("syncing");
+      // Antrean aksi yang belum terkirim (disimpan di localStorage agar tidak hilang saat offline/refresh)
+      function loadQueue() {
+        try {
+          const q = JSON.parse(localStorage.getItem(CONFIG.storageKeyQueue) || "[]");
+          return Array.isArray(q) ? q : [];
+        } catch (e) { return []; }
+      }
+      function saveQueue(q) {
+        try { localStorage.setItem(CONFIG.storageKeyQueue, JSON.stringify(q)); } catch (e) {}
+      }
+      function pendingCount() {
+        return loadQueue().length;
+      }
+
+      async function postRaw(payload) {
         try {
           const response = await fetch(webAppUrl, {
             method: "POST",
             redirect: "follow",
             headers: { "Content-Type": "text/plain;charset=utf-8" },
-            body: JSON.stringify(payload)
+            body: JSON.stringify({ ...payload, token })
           });
           const resData = await response.json();
-          if (resData && resData.status === "ok") {
-            updateStatusUI("online");
-            return true;
-          } else {
-            updateStatusUI("error");
-            return false;
-          }
+          if (resData && resData.status === "ok") return "ok";
+          if (resData && resData.message === "unauthorized") return "unauthorized";
+          return "rejected";
         } catch (err) {
-          updateStatusUI("error");
-          return false;
+          return "network";
         }
+      }
+
+      let isFlushing = false;
+      // Kirim semua aksi tertunda secara berurutan. Berhenti di kegagalan pertama, data tetap aman di antrean.
+      async function flushQueue() {
+        if (!isEnabled() || isFlushing) return false;
+        isFlushing = true;
+        try {
+          let queue = loadQueue();
+          if (queue.length === 0) return true;
+          updateStatusUI("syncing");
+          while (queue.length > 0) {
+            const result = await postRaw(queue[0]);
+            if (result === "network" || result === "unauthorized") {
+              const n = loadQueue().length;
+              updateStatusUI("error", result === "unauthorized"
+                ? "Status: Token Cloud salah. Periksa token di menu Pengaturan."
+                : `Status: ${n} data belum terkirim ke Google Sheets, akan dicoba lagi otomatis.`);
+              return false;
+            }
+            // "ok" atau "rejected" (ditolak validasi server): keluarkan dari antrean agar tidak macet
+            queue = loadQueue();
+            queue.shift();
+            saveQueue(queue);
+          }
+          updateStatusUI("online");
+          return true;
+        } finally {
+          isFlushing = false;
+        }
+      }
+
+      // Mengirim aksi (add, update, delete, clearAll, setTitle, bulkAdd): masuk antrean lalu dikirim
+      async function pushAction(payload) {
+        if (!isEnabled()) return false;
+        const q = loadQueue();
+        q.push(payload);
+        saveQueue(q);
+        return flushQueue();
       }
 
       function startAutoPolling(callback) {
@@ -1434,7 +1520,7 @@
         }, 15000); // Sinkron otomatis setiap 15 detik antar perangkat
       }
 
-      return { init, getUrl, isEnabled, setUrl, updateStatusUI, pullAll, pushAction, startAutoPolling };
+      return { init, getUrl, getToken, setToken, isEnabled, setUrl, updateStatusUI, pullAll, pushAction, flushQueue, pendingCount, startAutoPolling };
     })();
 
     /**
@@ -1446,6 +1532,7 @@
       let visits = [];
       let libraryTitle = CONFIG.namaPerpustakaanDefault;
       let activeGrade = "Kelas 1";
+      let adminUnlockedUntil = 0;
 
       function getGradeForRombel(rombelName) {
         const found = CONFIG.rombelByGrade.find(g => g.rombels.includes(rombelName));
@@ -1560,6 +1647,15 @@
         const spinEl = document.getElementById("sync-spinner-icon");
         if (spinEl) spinEl.classList.add("animate-spin");
 
+        await CloudSync.flushQueue();
+        if (CloudSync.pendingCount() > 0) {
+          if (spinEl) spinEl.classList.remove("animate-spin");
+          if (manualTrigger) {
+            showToast(`${CloudSync.pendingCount()} data belum terkirim ke Cloud. Periksa internet atau token, lalu coba lagi.`, "warning");
+          }
+          return;
+        }
+
         const cloudData = await CloudSync.pullAll();
         if (spinEl) spinEl.classList.remove("animate-spin");
 
@@ -1603,6 +1699,13 @@
           return;
         }
 
+        const tokenVal = (document.getElementById("cloud-webapp-token")?.value || "").trim();
+        if (!tokenVal) {
+          showToast("Isi Token Akses sesuai TOKEN di skrip Apps Script.", "warning");
+          return;
+        }
+
+        CloudSync.setToken(tokenVal);
         CloudSync.setUrl(url);
         showToast("Menghubungkan ke Google Sheets...", "info");
         await syncNow(true);
@@ -1684,6 +1787,7 @@
       }
 
       function editLibraryName() {
+        if (Date.now() >= adminUnlockedUntil) { requireAdmin(editLibraryName); return; }
         openModal({
           title: "Ubah Nama Perpustakaan / Sekolah",
           message: "Ketik nama perpustakaan atau nama SD Anda. Jika terhubung ke Cloud, nama ini ikut berubah di semua perangkat.",
@@ -1729,7 +1833,39 @@
         showToast(isNowOn ? "Efek suara & sapaan absen aktif." : "Mode senyap aktif.", "info");
       }
 
+      // Bagian khusus pustakawan/admin dilindungi PIN (terbuka 5 menit). Ini pencegah bagi siswa;
+      // pengamanan data yang sebenarnya ada pada TOKEN di skrip Apps Script.
+      function requireAdmin(onOk) {
+        if (Date.now() < adminUnlockedUntil) { onOk(); return; }
+        openModal({
+          title: "Khusus Pustakawan / Admin",
+          message: "Masukkan PIN untuk membuka bagian ini.",
+          icon: "🔒",
+          showInput: true,
+          inputType: "password",
+          defaultValue: "",
+          confirmText: "Buka",
+          onConfirm: (val) => {
+            if ((val || "").trim() === CONFIG.adminPin) {
+              adminUnlockedUntil = Date.now() + 5 * 60 * 1000;
+              onOk();
+            } else {
+              showToast("PIN salah.", "error");
+            }
+          }
+        });
+      }
+
       function switchTab(tabId) {
+        if (tabId === 'tab-spreadsheet' || tabId === 'tab-settings') {
+          requireAdmin(() => doSwitchTab(tabId));
+          return;
+        }
+        if (tabId === 'tab-checkin') adminUnlockedUntil = 0;
+        doSwitchTab(tabId);
+      }
+
+      function doSwitchTab(tabId) {
         SoundFX.playClickChime(520);
         document.querySelectorAll('.tab-panel').forEach(panel => panel.classList.remove('active'));
         document.querySelectorAll('.tab-btn').forEach(btn => {
@@ -1922,7 +2058,18 @@
 
         const now = new Date();
         const waktu = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }).replace(/\./g, ':');
-        const formattedName = nama.replace(/\b\w/g, char => char.toUpperCase());
+        const formattedName = nama.replace(/\s+/g, ' ').replace(/(^|[\s-])(\p{L})/gu, (m, sep, ch) => sep + ch.toUpperCase());
+
+        const dupe = visits.find(v =>
+          v.tanggal === getTodayISO() &&
+          (v.nama || "").toLowerCase() === formattedName.toLowerCase() &&
+          v.kelas === kelas &&
+          v.tujuan === tujuan
+        );
+        if (dupe) {
+          showToast(`${formattedName} sudah absen "${tujuan}" hari ini (pukul ${dupe.waktu}). Poin tidak ditambah dua kali.`, "warning");
+          return;
+        }
 
         const newRecord = {
           id: `v_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
@@ -2024,6 +2171,7 @@
       }
 
       function openEditVisitModal(id) {
+        if (Date.now() >= adminUnlockedUntil) { requireAdmin(() => openEditVisitModal(id)); return; }
         const record = visits.find(v => v.id === id);
         if (!record) return;
 
@@ -2060,7 +2208,7 @@
         const poinBaru = getPointsForPurpose(tujuan);
         const updatedRecord = {
           ...visits[idx],
-          nama: nama.replace(/\b\w/g, char => char.toUpperCase()),
+          nama: nama.replace(/\s+/g, ' ').replace(/(^|[\s-])(\p{L})/gu, (m, sep, ch) => sep + ch.toUpperCase()),
           tanggal,
           kelas,
           tujuan,
@@ -2130,7 +2278,7 @@
                   <span class="px-2 py-1 rounded-xl text-[11px] font-black border ${badgeClass}">
                     +${poin} Poin
                   </span>
-                  <button onclick="App.openEditVisitModal('${item.id}')" title="Ubah data ini"
+                  <button data-id="${escapeHTML(item.id)}" onclick="App.openEditVisitModal(this.dataset.id)" title="Ubah data ini"
                           class="p-1.5 rounded-lg text-slate-400 hover:text-blue-600 hover:bg-blue-100/70 transition cursor-pointer">
                     ✏️
                   </button>
@@ -2289,12 +2437,12 @@
               </td>
               <td class="py-2 px-3 text-slate-600 text-xs">${item.catatan ? escapeHTML(item.catatan) : "-"}</td>
               <td class="py-2 px-2 text-center whitespace-nowrap no-print">
-                <button onclick="App.openEditVisitModal('${item.id}')"
+                <button data-id="${escapeHTML(item.id)}" onclick="App.openEditVisitModal(this.dataset.id)"
                         title="Ubah baris ini"
                         class="p-1 rounded-lg text-slate-500 hover:text-blue-600 hover:bg-blue-50 transition cursor-pointer">
                   ✏️
                 </button>
-                <button onclick="App.confirmDeleteVisit('${item.id}', '${escapeHTML(item.nama)}')"
+                <button data-id="${escapeHTML(item.id)}" data-nama="${escapeHTML(item.nama)}" onclick="App.confirmDeleteVisit(this.dataset.id, this.dataset.nama)"
                         title="Hapus baris ini"
                         class="p-1 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer">
                   🗑️
@@ -2525,6 +2673,7 @@
       // HAPUS & REFRESH
       // -----------------------------------------------------------------------
       function confirmDeleteVisit(id, nama) {
+        if (Date.now() >= adminUnlockedUntil) { requireAdmin(() => confirmDeleteVisit(id, nama)); return; }
         openModal({
           title: "Hapus Catatan Kunjungan?",
           message: `Apakah Anda yakin ingin menghapus data absen atas nama "${nama}"? Perubahan akan tersinkron ke semua perangkat.`,
@@ -2567,6 +2716,7 @@
       // EKSPOR CSV & CETAK
       // -----------------------------------------------------------------------
       function exportToCSV() {
+        if (Date.now() >= adminUnlockedUntil) { requireAdmin(exportToCSV); return; }
         if (visits.length === 0) {
           showToast("Belum ada data kunjungan untuk diunduh.", "warning");
           return;
@@ -2595,7 +2745,7 @@
         const url = URL.createObjectURL(blob);
 
         const link = document.createElement("a");
-        const fileName = `Rekap_Perpustakaan_SD_${getTodayISO()}.csv`;
+        const fileName = `Rekap_Perpustakaan_Arunika_SDKreatif_Muh2_${getTodayISO()}.csv`;
         link.setAttribute("href", url);
         link.setAttribute("download", fileName);
         document.body.appendChild(link);
@@ -2607,16 +2757,17 @@
       }
 
       function printVisitorTable() {
-        switchTab('tab-spreadsheet');
-        setTimeout(() => {
-          window.print();
-        }, 150);
+        requireAdmin(() => {
+          doSwitchTab('tab-spreadsheet');
+          setTimeout(() => window.print(), 150);
+        });
       }
 
       // -----------------------------------------------------------------------
       // DATA DEMO & RESET
       // -----------------------------------------------------------------------
       async function seedDemoData() {
+        if (Date.now() >= adminUnlockedUntil) { requireAdmin(seedDemoData); return; }
         const samplePool = [
           { nama: "Alya Putri Ramadhani", kelas: "Kelas 4 Biola", tujuan: "Peminjaman Buku", poin: 3, catatan: "Ensiklopedia Hewan Laut" },
           { nama: "Bima Sakti Nugroho", kelas: "Kelas 5 Abu Bakar", tujuan: "Berkunjung dan Membaca Buku", poin: 2, catatan: "Petualangan Laskar Pelangi" },
@@ -2663,6 +2814,7 @@
       }
 
       function confirmClearAllData() {
+        if (Date.now() >= adminUnlockedUntil) { requireAdmin(confirmClearAllData); return; }
         if (visits.length === 0) {
           showToast("Data sudah kosong, tidak ada yang perlu dihapus.", "info");
           return;
@@ -2702,7 +2854,7 @@
       // -----------------------------------------------------------------------
       // MODAL & TOAST NOTIFIKASI
       // -----------------------------------------------------------------------
-      function openModal({ title, message, icon = "ℹ️", showInput = false, defaultValue = "", confirmText = "Ya", confirmColor = "bg-blue-600 hover:bg-blue-700", onConfirm }) {
+      function openModal({ title, message, icon = "ℹ️", showInput = false, inputType = "text", defaultValue = "", confirmText = "Ya", confirmColor = "bg-blue-600 hover:bg-blue-700", onConfirm }) {
         const modal = document.getElementById('custom-modal');
         const titleEl = document.getElementById('modal-title');
         const msgEl = document.getElementById('modal-message');
@@ -2719,6 +2871,7 @@
 
         if (showInput) {
           inputWrap.classList.remove('hidden');
+          inputEl.type = inputType;
           inputEl.value = defaultValue;
         } else {
           inputWrap.classList.add('hidden');
