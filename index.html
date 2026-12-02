@@ -1439,13 +1439,16 @@
           } else if (data && data.message === "unauthorized") {
             updateStatusUI("error", "Status: Tautan koneksi tidak berlaku (kunci salah/diganti). Salin tautan baru dari menu 📚 Perpustakaan di Google Sheets.");
             return null;
+          } else if (data && data.status === "error") {
+            updateStatusUI("error", `Status: Skrip menolak permintaan (${data.message || "tanpa keterangan"}). Pastikan skrip sudah di-deploy ulang dengan versi terbaru.`);
+            return null;
           } else {
-            updateStatusUI("error");
+            updateStatusUI("error", "Status: Balasan skrip tidak dikenali. Pastikan memakai URL Web App yang berakhiran /exec.");
             return null;
           }
         } catch (err) {
           isSyncing = false;
-          updateStatusUI("error");
+          updateStatusUI("error", "Status: Skrip tidak terjangkau. Pastikan Deploy sebagai Web app dengan akses \"Anyone\" (bukan hanya akun tertentu) dan URL /exec benar, serta internet aktif.");
           return null;
         }
       }
@@ -1694,7 +1697,7 @@
             showToast("Data berhasil disinkronkan dari Cloud!", "success");
           }
         } else if (manualTrigger) {
-          showToast("Gagal menyinkronkan dengan Cloud. Periksa URL Web App atau koneksi internet.", "error");
+          showToast("Gagal menyinkronkan dengan Cloud. Lihat keterangan Status di bawah kolom Tautan Koneksi (Pengaturan).", "error");
         }
       }
 
