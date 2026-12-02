@@ -1343,12 +1343,13 @@
         if (unsubVisits) { unsubVisits(); unsubVisits = null; }
         admin = false; user = null;
         if (u && u.email) {
+          let errCode = "";
           try {
             const snap = await db.doc("admins/" + u.email.toLowerCase()).get();
             if (snap.exists) { admin = true; user = u; }
-          } catch (e) {}
+          } catch (e) { errCode = e.code || e.message || "error"; }
           if (!admin) {
-            if (handlers.onDenied) handlers.onDenied(u.email);
+            if (handlers.onDenied) handlers.onDenied(u.email, errCode);
             await auth.signOut();
             return;
           }
@@ -1514,7 +1515,9 @@
           onTitle: applyCloudTitle,
           onVisits: applyCloudVisits,
           onAdminChange,
-          onDenied: (email) => showToast(`Akun ${email} belum terdaftar sebagai admin.`, "error")
+          onDenied: (email, err) => showToast(err
+            ? `Gagal memeriksa akun ${email} (${err}). Periksa internet dan aturan Firestore, lalu coba lagi.`
+            : `Akun ${email} belum terdaftar sebagai admin.`, "error")
         });
       }
 
