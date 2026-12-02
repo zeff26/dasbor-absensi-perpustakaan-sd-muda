@@ -859,22 +859,17 @@
             <!-- Input URL Web App Google Apps Script -->
             <div class="mt-3 p-4 rounded-2xl bg-blue-50/70 border border-blue-200/80">
               <label for="cloud-webapp-url" class="block text-xs font-extrabold text-blue-950 mb-1.5">
-                URL Web App Google Apps Script (Penyimpanan Cloud Bersama)
+                Tautan Koneksi Google Sheets (dari menu 📚 Perpustakaan di spreadsheet)
               </label>
               <div class="flex flex-col sm:flex-row gap-2">
-                <input type="url" id="cloud-webapp-url" 
-                       placeholder="https://script.google.com/macros/s/AKfycb.../exec"
+                <input type="text" id="cloud-webapp-url" autocomplete="off" 
+                       placeholder="Tempel Tautan Koneksi (berisi URL + kunci akses)"
                        class="flex-1 px-3.5 py-2.5 text-xs sm:text-sm font-medium rounded-xl border-2 border-blue-200 bg-white focus:border-blue-600 outline-none" />
                 <button onclick="App.saveCloudUrl()" 
                         class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-black shadow-xs transition cursor-pointer shrink-0">
                   🔗 Simpan &amp; Hubungkan
                 </button>
               </div>
-              <label for="cloud-webapp-token" class="block text-xs font-extrabold text-blue-950 mt-3 mb-1.5">
-                Token Akses (sama dengan TOKEN di skrip Apps Script)
-              </label>
-              <input type="password" id="cloud-webapp-token" autocomplete="off" placeholder="Token rahasia"
-                     class="w-full px-3.5 py-2.5 text-xs sm:text-sm font-medium rounded-xl border-2 border-blue-200 bg-white focus:border-blue-600 outline-none" />
               <div class="flex flex-wrap items-center justify-between gap-2 mt-2.5 text-[11px] text-blue-800">
                 <span id="cloud-connection-detail">Status: Belum terhubung ke Cloud (masih menggunakan penyimpanan lokal browser).</span>
                 <button onclick="App.disconnectCloud()" id="btn-disconnect-cloud" class="hidden text-rose-600 font-bold underline cursor-pointer">
@@ -1078,8 +1073,8 @@
     const CONFIG = {
       namaPerpustakaanDefault: "Perpustakaan Arunika SD Kreatif Muhammadiyah 2 Tulangan Sidoarjo",
       // Opsional: Tempel URL Google Apps Script Web App Anda di sini jika ingin permanen di kode
-      defaultCloudWebAppUrl: "https://script.google.com/macros/s/AKfycbzYb2Xhqjtp3lZiOvxnLGq0Mos4t7t-qSFqX2cDgIdAYyKKqLxncLFFvSimWLbDBzO7Cw/exec",
-      // Opsional: token yang sama dengan TOKEN di Code.gs
+      defaultCloudWebAppUrl: "",
+      // Opsional: token terpisah (tidak perlu jika defaultCloudWebAppUrl berisi Tautan Koneksi lengkap)
       defaultCloudToken: "",
       // PIN admin/pustakawan untuk membuka Rekap, Pengaturan, edit & hapus. GANTI sebelum dipakai!
       adminPin: "1234",
@@ -1314,29 +1309,47 @@
       let autoSyncTimer = null;
 
       function init() {
-        // Cek apakah URL dibuka dengan parameter ?cloud=... (dari Tautan Multi-Device)
+        // Prioritas: pengaturan tersimpan di perangkat > tautan ?cloud=&key= > CONFIG bawaan
         try {
           const params = new URLSearchParams(window.location.search);
-          const urlParam = params.get("cloud");
           const saved = localStorage.getItem(CONFIG.storageKeyCloudUrl);
           const savedUrl = (saved && saved.trim()) ? saved.trim() : "";
-          // Tautan ?cloud= hanya diterima di perangkat yang belum punya URL (mencegah pengalihan data ke skrip orang lain)
-          if (urlParam && urlParam.startsWith("https://script.google.com/") && !savedUrl) {
-            webAppUrl = urlParam.trim();
+          const savedToken = (localStorage.getItem(CONFIG.storageKeyCloudToken) || "").trim();
+          const fromLink = parseConnection(params.get("cloud") || "");
+          if (fromLink.url && !savedUrl) {
+            // Tautan ?cloud= hanya diterima di perangkat yang belum punya URL (mencegah pengalihan data ke skrip orang lain)
+            webAppUrl = fromLink.url;
+            token = (params.get("key") || fromLink.token || "").trim();
             localStorage.setItem(CONFIG.storageKeyCloudUrl, webAppUrl);
+            if (token) localStorage.setItem(CONFIG.storageKeyCloudToken, token);
+          } else if (savedUrl) {
+            webAppUrl = savedUrl;
+            token = savedToken;
           } else {
-            webAppUrl = savedUrl || (CONFIG.defaultCloudWebAppUrl || "");
+            const def = parseConnection(CONFIG.defaultCloudWebAppUrl || "");
+            webAppUrl = def.url;
+            token = def.token || (CONFIG.defaultCloudToken || "");
+          }
+          if (params.has("cloud") || params.has("key")) {
+            // Hapus kunci dari bilah alamat agar tidak tersimpan di riwayat browser
+            history.replaceState(null, "", window.location.pathname);
           }
         } catch (e) {
-          webAppUrl = CONFIG.defaultCloudWebAppUrl || "";
-        }
-        try {
-          const t = localStorage.getItem(CONFIG.storageKeyCloudToken);
-          token = (t && t.trim()) ? t.trim() : (CONFIG.defaultCloudToken || "");
-        } catch (e) {
-          token = CONFIG.defaultCloudToken || "";
+          webAppUrl = webAppUrl || "";
         }
         updateStatusUI(webAppUrl ? "connecting" : "local");
+      }
+
+      // Memecah Tautan Koneksi "https://script.google.com/.../exec?key=TOKEN" menjadi URL dan token
+      function parseConnection(raw) {
+        const out = { url: "", token: "" };
+        try {
+          const u = new URL((raw || "").trim());
+          if (u.protocol !== "https:" || u.hostname !== "script.google.com") return out;
+          out.token = (u.searchParams.get("key") || u.searchParams.get("token") || "").trim();
+          out.url = u.origin + u.pathname;
+        } catch (e) {}
+        return out;
       }
 
       function getToken() {
@@ -1383,10 +1396,6 @@
         if (inputEl && document.activeElement !== inputEl) {
           inputEl.value = webAppUrl;
         }
-        const tokenEl = document.getElementById("cloud-webapp-token");
-        if (tokenEl && document.activeElement !== tokenEl) {
-          tokenEl.value = token;
-        }
         if (disconnectBtn) {
           disconnectBtn.classList.toggle("hidden", !isEnabled());
         }
@@ -1428,7 +1437,7 @@
             updateStatusUI("online");
             return data;
           } else if (data && data.message === "unauthorized") {
-            updateStatusUI("error", "Status: Token Cloud salah atau belum diisi. Periksa di menu Pengaturan.");
+            updateStatusUI("error", "Status: Tautan koneksi tidak berlaku (kunci salah/diganti). Salin tautan baru dari menu 📚 Perpustakaan di Google Sheets.");
             return null;
           } else {
             updateStatusUI("error");
@@ -1486,7 +1495,7 @@
             if (result === "network" || result === "unauthorized") {
               const n = loadQueue().length;
               updateStatusUI("error", result === "unauthorized"
-                ? "Status: Token Cloud salah. Periksa token di menu Pengaturan."
+                ? "Status: Tautan koneksi tidak berlaku (kunci salah/diganti). Salin tautan baru dari menu 📚 Perpustakaan di Google Sheets."
                 : `Status: ${n} data belum terkirim ke Google Sheets, akan dicoba lagi otomatis.`);
               return false;
             }
@@ -1520,7 +1529,7 @@
         }, 15000); // Sinkron otomatis setiap 15 detik antar perangkat
       }
 
-      return { init, getUrl, getToken, setToken, isEnabled, setUrl, updateStatusUI, pullAll, pushAction, flushQueue, pendingCount, startAutoPolling };
+      return { init, parseConnection, getUrl, getToken, setToken, isEnabled, setUrl, updateStatusUI, pullAll, pushAction, flushQueue, pendingCount, startAutoPolling };
     })();
 
     /**
@@ -1651,7 +1660,7 @@
         if (CloudSync.pendingCount() > 0) {
           if (spinEl) spinEl.classList.remove("animate-spin");
           if (manualTrigger) {
-            showToast(`${CloudSync.pendingCount()} data belum terkirim ke Cloud. Periksa internet atau token, lalu coba lagi.`, "warning");
+            showToast(`${CloudSync.pendingCount()} data belum terkirim ke Cloud. Periksa internet atau tautan koneksi, lalu coba lagi.`, "warning");
           }
           return;
         }
@@ -1692,21 +1701,21 @@
       async function saveCloudUrl() {
         const inputEl = document.getElementById("cloud-webapp-url");
         if (!inputEl) return;
-        const url = inputEl.value.trim();
+        const conn = CloudSync.parseConnection(inputEl.value);
 
-        if (!url.startsWith("https://script.google.com/")) {
-          showToast("URL tidak valid. Pastikan diawali dengan https://script.google.com/...", "warning");
+        if (!conn.url) {
+          showToast("Tautan tidak valid. Salin Tautan Koneksi dari menu 📚 Perpustakaan di Google Sheets.", "warning");
           return;
         }
 
-        const tokenVal = (document.getElementById("cloud-webapp-token")?.value || "").trim();
-        if (!tokenVal) {
-          showToast("Isi Token Akses sesuai TOKEN di skrip Apps Script.", "warning");
+        const tokenFinal = conn.token || CloudSync.getToken();
+        if (!tokenFinal) {
+          showToast("Tautan belum berisi kunci akses. Salin ulang Tautan Koneksi lengkap dari Google Sheets.", "warning");
           return;
         }
 
-        CloudSync.setToken(tokenVal);
-        CloudSync.setUrl(url);
+        CloudSync.setToken(tokenFinal);
+        CloudSync.setUrl(conn.url);
         showToast("Menghubungkan ke Google Sheets...", "info");
         await syncNow(true);
       }
@@ -1728,11 +1737,14 @@
       function copyMagicShareLink() {
         const baseUrl = window.location.href.split("?")[0];
         const cloudUrl = CloudSync.getUrl();
-        const shareLink = cloudUrl ? `${baseUrl}?cloud=${encodeURIComponent(cloudUrl)}` : baseUrl;
+        const cloudKey = CloudSync.getToken();
+        const shareLink = cloudUrl
+          ? `${baseUrl}?cloud=${encodeURIComponent(cloudUrl)}${cloudKey ? `&key=${encodeURIComponent(cloudKey)}` : ""}`
+          : baseUrl;
 
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(shareLink).then(() => {
-            showToast("Tautan Multi-Device disalin! Buka tautan ini di HP, Laptop, atau IFP.", "success");
+            showToast("Tautan Multi-Device disalin (berisi kunci akses, jangan dibagikan ke siswa). Buka di HP, Laptop, atau IFP.", "success");
           }).catch(() => {
             promptCopyFallback(shareLink);
           });
