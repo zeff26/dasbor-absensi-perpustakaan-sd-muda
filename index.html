@@ -1066,6 +1066,11 @@
           measurementId: "G-KBP6JHRKPJ"
       },
 
+      // true = admin otomatis keluar saat membuka tab Absen. Disarankan true untuk kios yang dipakai siswa.
+      autoLogoutSaatBukaAbsen: false,
+      // Menit tanpa aktivitas sebelum sesi admin berakhir
+      batasIdleMenit: 10,
+
       storageKeyData: "perpustakaan_sd_visits_v4",
       storageKeyTitle: "perpustakaan_sd_title_v4",
       storageKeySound: "perpustakaan_sd_sound_v4",
@@ -1386,7 +1391,7 @@
       function resetIdle() {
         if (!admin) return;
         clearTimeout(idleTimer);
-        idleTimer = setTimeout(signOut, 10 * 60 * 1000);
+        idleTimer = setTimeout(signOut, (CONFIG.batasIdleMenit || 10) * 60 * 1000);
       }
 
       const clean = (r) => ({ id: r.id, tanggal: r.tanggal, waktu: r.waktu, nama: r.nama, kelas: r.kelas, tujuan: r.tujuan, poin: r.poin, catatan: r.catatan || "" });
@@ -1746,7 +1751,7 @@
           requireAdmin(() => doSwitchTab(tabId));
           return;
         }
-        if (tabId === 'tab-checkin') CloudSync.signOut();
+        if (tabId === 'tab-checkin' && CONFIG.autoLogoutSaatBukaAbsen) CloudSync.signOut();
         doSwitchTab(tabId);
       }
 
