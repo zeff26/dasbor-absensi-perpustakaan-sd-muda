@@ -6,6 +6,9 @@
   <title>Dasbor Absen Kunjungan Perpustakaan SD</title>
   <!-- Tailwind CSS CDN untuk tata letak responsif cepat (HP, Laptop/PC, IFP) -->
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
@@ -345,7 +348,7 @@
                         title="Klik untuk menyegarkan data dari Cloud sekarang"
                         class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-white/15 hover:bg-white/25 text-[10px] sm:text-[11px] font-bold text-white transition cursor-pointer">
                   <span id="cloud-status-dot" class="w-2 h-2 rounded-full bg-amber-300"></span>
-                  <span id="cloud-status-text">Mode Lokal (Atur Cloud di Pengaturan)</span>
+                  <span id="cloud-status-text">Mode Lokal (isi konfigurasi Firebase)</span>
                 </button>
               </div>
             </div>
@@ -395,7 +398,7 @@
         <!-- Kanan: Tombol Sync, Suara & Jam Digital -->
         <div class="hidden lg:flex items-center gap-2 shrink-0">
           <button onclick="App.syncNow(true)" id="btn-sync-desktop"
-                  title="Tarik data terbaru dari Google Sheets sekarang"
+                  title="Tarik data terbaru dari Firebase sekarang"
                   class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-white font-bold text-xs transition cursor-pointer">
             <span id="sync-spinner-icon">🔄</span>
             <span>Sinkron</span>
@@ -841,7 +844,7 @@
     <section id="tab-settings" class="tab-panel flex-1 min-h-0 justify-center">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 my-auto">
         
-        <!-- Kartu Kiri (7 Kolom): Koneksi Google Sheets Cloud (Multi-Device Real-Time) -->
+        <!-- Kartu Kiri (7 Kolom): Koneksi Firebase Cloud (Multi-Device Real-Time) -->
         <div class="lg:col-span-7 bg-white rounded-3xl p-5 sm:p-6 shadow-sm border-2 border-blue-100 flex flex-col justify-between">
           <div>
             <div class="flex items-center justify-between gap-2 mb-3">
@@ -850,46 +853,26 @@
                   ☁️
                 </div>
                 <div>
-                  <h3 class="text-base sm:text-lg font-black text-slate-800">Sinkronisasi Online Multi-Device (Google Sheets)</h3>
-                  <p class="text-xs text-slate-500">Hubungkan ke Google Sheets agar data bisa diakses, ditambah, diubah, dan dihapus dari HP, Laptop, maupun IFP secara bersamaan.</p>
+                  <h3 class="text-base sm:text-lg font-black text-slate-800">Sinkronisasi Online Multi-Device (Firebase)</h3>
+                  <p class="text-xs text-slate-500">Hubungkan ke Firebase agar data bisa diakses, ditambah, diubah, dan dihapus dari HP, Laptop, maupun IFP secara bersamaan.</p>
                 </div>
               </div>
             </div>
 
-            <!-- Input URL Web App Google Apps Script -->
+            <!-- Akun Admin (Google) & status Firebase -->
             <div class="mt-3 p-4 rounded-2xl bg-blue-50/70 border border-blue-200/80">
-              <label for="cloud-webapp-url" class="block text-xs font-extrabold text-blue-950 mb-1.5">
-                Tautan Koneksi Google Sheets (dari menu 📚 Perpustakaan di spreadsheet)
-              </label>
-              <div class="flex flex-col sm:flex-row gap-2">
-                <input type="text" id="cloud-webapp-url" autocomplete="off" 
-                       placeholder="Tempel Tautan Koneksi (berisi URL + kunci akses)"
-                       class="flex-1 px-3.5 py-2.5 text-xs sm:text-sm font-medium rounded-xl border-2 border-blue-200 bg-white focus:border-blue-600 outline-none" />
-                <button onclick="App.saveCloudUrl()" 
-                        class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-black shadow-xs transition cursor-pointer shrink-0">
-                  🔗 Simpan &amp; Hubungkan
-                </button>
+              <div class="text-xs font-extrabold text-blue-950 mb-1.5">🔐 Akun Admin (Google)</div>
+              <div class="flex items-center justify-between gap-2">
+                <span id="admin-auth-status" class="text-xs text-blue-900 truncate"></span>
+                <button onclick="App.adminSignOut()" class="px-3 py-1.5 rounded-xl bg-slate-700 hover:bg-slate-800 text-white text-xs font-bold cursor-pointer shrink-0">Keluar</button>
               </div>
-              <div class="flex flex-wrap items-center justify-between gap-2 mt-2.5 text-[11px] text-blue-800">
-                <span id="cloud-connection-detail">Status: Belum terhubung ke Cloud (masih menggunakan penyimpanan lokal browser).</span>
-                <button onclick="App.disconnectCloud()" id="btn-disconnect-cloud" class="hidden text-rose-600 font-bold underline cursor-pointer">
-                  Putuskan Koneksi Cloud
-                </button>
+              <ul id="admin-list" class="mt-2 space-y-1 text-xs max-h-24 overflow-y-auto thin-scroll"></ul>
+              <div class="flex gap-2 mt-2">
+                <input type="email" id="admin-new-email" placeholder="email.admin@gmail.com"
+                       class="flex-1 min-w-0 px-3 py-2 text-xs rounded-xl border-2 border-blue-200 bg-white focus:border-blue-600 outline-none" />
+                <button onclick="App.addAdminAccount()" class="px-3 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-black cursor-pointer shrink-0">+ Daftarkan</button>
               </div>
-            </div>
-
-            <!-- Bagikan Tautan Konfigurasi Otomatis ke Perangkat Lain -->
-            <div class="mt-3 p-3.5 rounded-2xl bg-emerald-50/80 border border-emerald-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-              <div>
-                <div class="text-xs font-extrabold text-emerald-950">📲 Buka di HP / Laptop / IFP Lain Tanpa Setting Ulang</div>
-                <p class="text-[11px] text-emerald-800 mt-0.5">
-                  Salin tautan pintar ini dan buka di perangkat lain agar otomatis terhubung ke Google Sheets yang sama.
-                </p>
-              </div>
-              <button onclick="App.copyMagicShareLink()" 
-                      class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shrink-0 cursor-pointer">
-                📋 Salin Tautan Multi-Device
-              </button>
+              <div id="cloud-connection-detail" class="mt-2 text-[11px] text-blue-800">Status: Firebase belum dikonfigurasi.</div>
             </div>
           </div>
 
@@ -1072,12 +1055,16 @@
      */
     const CONFIG = {
       namaPerpustakaanDefault: "Perpustakaan Arunika SD Kreatif Muhammadiyah 2 Tulangan Sidoarjo",
-      // Opsional: Tempel URL Google Apps Script Web App Anda di sini jika ingin permanen di kode
-      defaultCloudWebAppUrl: "",
-      // Opsional: token terpisah (tidak perlu jika defaultCloudWebAppUrl berisi Tautan Koneksi lengkap)
-      defaultCloudToken: "",
-      // PIN admin/pustakawan untuk membuka Rekap, Pengaturan, edit & hapus. GANTI sebelum dipakai!
-      adminPin: "1234",
+      // Konfigurasi Firebase: Firebase Console > Project settings > Your apps > Web app > SDK config
+      firebase: {
+          apiKey: "AIzaSyBzodHZnQWYc5s46mkF0ELaSk1Ea7Qg_Ns",
+          authDomain: "absen-perpus.firebaseapp.com",
+          projectId: "absen-perpus",
+          storageBucket: "absen-perpus.firebasestorage.app",
+          messagingSenderId: "774777784163",
+          appId: "1:774777784163:web:868afdab103b2cbbdbf556",
+          measurementId: "G-KBP6JHRKPJ"
+      },
 
       storageKeyData: "perpustakaan_sd_visits_v4",
       storageKeyTitle: "perpustakaan_sd_title_v4",
@@ -1299,249 +1286,145 @@
 
     /**
      * =========================================================================
-     * 3. MODUL SINKRONISASI CLOUD MULTI-DEVICE (GOOGLE APPS SCRIPT BRIDGE)
+     * 3. MODUL FIREBASE (FIRESTORE + LOGIN GOOGLE ADMIN)
      * =========================================================================
+     * - Siswa (tanpa login): hanya boleh MENAMBAH absen (dibatasi aturan Firestore).
+     * - Admin (akun Google terdaftar di koleksi "admins"): baca, ubah, hapus semua data.
      */
     const CloudSync = (() => {
-      let webAppUrl = "";
-      let token = "";
-      let isSyncing = false;
-      let autoSyncTimer = null;
+      let db = null, auth = null, admin = false, user = null;
+      let unsubVisits = null, handlers = {}, verifying = null, idleTimer = null;
+      const byId = (id) => document.getElementById(id);
 
-      function init() {
-        // Prioritas: pengaturan tersimpan di perangkat > tautan ?cloud=&key= > CONFIG bawaan
+      function isEnabled() { return Boolean(CONFIG.firebase && CONFIG.firebase.apiKey); }
+      // Tanpa konfigurasi Firebase (mode uji lokal) bagian admin terbuka
+      function isAdmin() { return !isEnabled() || admin; }
+      function adminEmail() { return user ? (user.email || "") : ""; }
+
+      function setStatus(state, detail = "") {
+        const ui = {
+          local: ["bg-amber-300", "Mode Lokal (isi konfigurasi Firebase)", "Status: Firebase belum dikonfigurasi, data hanya di browser ini."],
+          online: ["bg-emerald-400 animate-pulse", "Online • Firebase terhubung", "Status: Terhubung ke Firebase."],
+          error: ["bg-rose-400", "Gangguan Cloud", detail]
+        }[state];
+        const dot = byId("cloud-status-dot"), text = byId("cloud-status-text"), det = byId("cloud-connection-detail");
+        if (dot) dot.className = `w-2 h-2 rounded-full ${ui[0]}`;
+        if (text) text.textContent = ui[1];
+        if (det) det.textContent = ui[2];
+      }
+
+      function init(h) {
+        handlers = h || {};
+        if (!isEnabled() || typeof firebase === "undefined") { setStatus("local"); return; }
         try {
-          const params = new URLSearchParams(window.location.search);
-          const saved = localStorage.getItem(CONFIG.storageKeyCloudUrl);
-          const savedUrl = (saved && saved.trim()) ? saved.trim() : "";
-          const savedToken = (localStorage.getItem(CONFIG.storageKeyCloudToken) || "").trim();
-          const fromLink = parseConnection(params.get("cloud") || "");
-          if (fromLink.url && !savedUrl) {
-            // Tautan ?cloud= hanya diterima di perangkat yang belum punya URL (mencegah pengalihan data ke skrip orang lain)
-            webAppUrl = fromLink.url;
-            token = (params.get("key") || fromLink.token || "").trim();
-            localStorage.setItem(CONFIG.storageKeyCloudUrl, webAppUrl);
-            if (token) localStorage.setItem(CONFIG.storageKeyCloudToken, token);
-          } else if (savedUrl) {
-            webAppUrl = savedUrl;
-            token = savedToken;
-          } else {
-            const def = parseConnection(CONFIG.defaultCloudWebAppUrl || "");
-            webAppUrl = def.url;
-            token = def.token || (CONFIG.defaultCloudToken || "");
-          }
-          if (params.has("cloud") || params.has("key")) {
-            // Hapus kunci dari bilah alamat agar tidak tersimpan di riwayat browser
-            history.replaceState(null, "", window.location.pathname);
-          }
+          firebase.initializeApp(CONFIG.firebase);
+          auth = firebase.auth();
+          db = firebase.firestore();
+          db.enablePersistence({ synchronizeTabs: true }).catch(() => {});
+          auth.setPersistence(firebase.auth.Auth.Persistence.SESSION).catch(() => {}); // login admin hilang saat tab ditutup
         } catch (e) {
-          webAppUrl = webAppUrl || "";
-        }
-        updateStatusUI(webAppUrl ? "connecting" : "local");
-      }
-
-      // Memecah Tautan Koneksi "https://script.google.com/.../exec?key=TOKEN" menjadi URL dan token
-      function parseConnection(raw) {
-        const out = { url: "", token: "" };
-        try {
-          const u = new URL((raw || "").trim());
-          if (u.protocol !== "https:" || u.hostname !== "script.google.com") return out;
-          out.token = (u.searchParams.get("key") || u.searchParams.get("token") || "").trim();
-          out.url = u.origin + u.pathname;
-        } catch (e) {}
-        return out;
-      }
-
-      function getToken() {
-        return token;
-      }
-
-      function setToken(newToken) {
-        token = (newToken || "").trim();
-        try {
-          if (token) localStorage.setItem(CONFIG.storageKeyCloudToken, token);
-          else localStorage.removeItem(CONFIG.storageKeyCloudToken);
-        } catch (e) {}
-      }
-
-      function getUrl() {
-        return webAppUrl;
-      }
-
-      function isEnabled() {
-        return Boolean(webAppUrl && webAppUrl.startsWith("https://"));
-      }
-
-      function setUrl(newUrl) {
-        const prevUrl = webAppUrl;
-        webAppUrl = (newUrl || "").trim();
-        if (prevUrl !== webAppUrl) saveQueue([]); // antrean milik spreadsheet lama dibuang
-        try {
-          if (webAppUrl) {
-            localStorage.setItem(CONFIG.storageKeyCloudUrl, webAppUrl);
-          } else {
-            localStorage.removeItem(CONFIG.storageKeyCloudUrl);
-          }
-        } catch (e) {}
-        updateStatusUI(webAppUrl ? "connecting" : "local");
-      }
-
-      function updateStatusUI(state, customDetail = "") {
-        const dotEl = document.getElementById("cloud-status-dot");
-        const textEl = document.getElementById("cloud-status-text");
-        const detailEl = document.getElementById("cloud-connection-detail");
-        const disconnectBtn = document.getElementById("btn-disconnect-cloud");
-        const inputEl = document.getElementById("cloud-webapp-url");
-
-        if (inputEl && document.activeElement !== inputEl) {
-          inputEl.value = webAppUrl;
-        }
-        if (disconnectBtn) {
-          disconnectBtn.classList.toggle("hidden", !isEnabled());
-        }
-
-        if (!isEnabled() || state === "local") {
-          if (dotEl) dotEl.className = "w-2 h-2 rounded-full bg-amber-300";
-          if (textEl) textEl.textContent = "Mode Lokal (Klik Cloud & Atur untuk Multi-Device)";
-          if (detailEl) detailEl.textContent = "Status: Belum terhubung ke Google Sheets (data hanya tersimpan di browser ini).";
+          setStatus("error", "Status: Konfigurasi Firebase tidak valid (" + e.message + ").");
           return;
         }
-
-        if (state === "syncing" || state === "connecting") {
-          if (dotEl) dotEl.className = "w-2 h-2 rounded-full bg-sky-300 animate-ping";
-          if (textEl) textEl.textContent = "Menyinkronkan Cloud...";
-          if (detailEl) detailEl.textContent = "Status: Menghubungkan dengan Google Sheets...";
-        } else if (state === "online") {
-          const timeNow = new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }).replace(/\./g, ":");
-          if (dotEl) dotEl.className = "w-2 h-2 rounded-full bg-emerald-400 animate-pulse";
-          if (textEl) textEl.textContent = `Online Cloud Terhubung (${timeNow})`;
-          if (detailEl) detailEl.textContent = customDetail || `Status: Terhubung ke Google Sheets • Terakhir sinkron pukul ${timeNow} WIB.`;
-        } else if (state === "error") {
-          if (dotEl) dotEl.className = "w-2 h-2 rounded-full bg-rose-400";
-          if (textEl) textEl.textContent = "Gangguan Jaringan (Data Tersimpan Lokal)";
-          if (detailEl) detailEl.textContent = customDetail || "Status: Gagal menjangkau Google Sheets. Periksa koneksi internet atau URL Web App.";
-        }
+        db.doc("settings/main").onSnapshot((s) => {
+          if (s.exists && s.data().libraryTitle && handlers.onTitle) handlers.onTitle(String(s.data().libraryTitle));
+        }, () => {});
+        auth.onAuthStateChanged((u) => verify(u));
+        ["pointerdown", "keydown"].forEach((ev) => document.addEventListener(ev, resetIdle, { passive: true }));
+        setStatus("online");
       }
 
-      // Mengambil semua data terbaru dari Google Sheets
-      async function pullAll() {
-        if (!isEnabled() || isSyncing) return null;
-        isSyncing = true;
-        updateStatusUI("syncing");
-        try {
-          const fetchUrl = `${webAppUrl}${webAppUrl.includes("?") ? "&" : "?"}action=getAll&token=${encodeURIComponent(token)}&t=${Date.now()}`;
-          const response = await fetch(fetchUrl, { method: "GET", redirect: "follow" });
-          const raw = await response.text();
-          let data = null;
+      function verify(u) {
+        if (!verifying) verifying = handleUser(u).finally(() => { verifying = null; });
+        return verifying;
+      }
+
+      async function handleUser(u) {
+        if (unsubVisits) { unsubVisits(); unsubVisits = null; }
+        admin = false; user = null;
+        if (u && u.email) {
           try {
-            data = JSON.parse(raw);
-          } catch (parseErr) {
-            isSyncing = false;
-            const judul = (raw.match(/<title>([^<]*)<\/title>/i) || [])[1] || raw.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
-            updateStatusUI("error", `Status: Skrip membalas halaman Google, bukan data (HTTP ${response.status}): "${judul.substring(0, 140)}". Periksa deploy versi terbaru dan akses "Anyone".`);
-            return null;
+            const snap = await db.doc("admins/" + u.email.toLowerCase()).get();
+            if (snap.exists) { admin = true; user = u; }
+          } catch (e) {}
+          if (!admin) {
+            if (handlers.onDenied) handlers.onDenied(u.email);
+            await auth.signOut();
+            return;
           }
-          isSyncing = false;
-          if (data && data.status === "ok" && Array.isArray(data.visits)) {
-            updateStatusUI("online");
-            return data;
-          } else if (data && data.message === "unauthorized") {
-            updateStatusUI("error", "Status: Tautan koneksi tidak berlaku (kunci salah/diganti). Salin tautan baru dari menu 📚 Perpustakaan di Google Sheets.");
-            return null;
-          } else if (data && data.status === "error") {
-            updateStatusUI("error", `Status: Skrip menolak permintaan (${data.message || "tanpa keterangan"}). Pastikan skrip sudah di-deploy ulang dengan versi terbaru.`);
-            return null;
-          } else {
-            updateStatusUI("error", "Status: Balasan skrip tidak dikenali. Pastikan memakai URL Web App yang berakhiran /exec.");
-            return null;
+          unsubVisits = db.collection("visits").onSnapshot(
+            (snap) => { if (handlers.onVisits) handlers.onVisits(snap.docs.map((d) => d.data())); setStatus("online"); },
+            (err) => setStatus("error", "Status: Gagal membaca data (" + (err.code || err.message) + ").")
+          );
+          resetIdle();
+        }
+        if (handlers.onAdminChange) handlers.onAdminChange(admin);
+      }
+
+      async function signIn() {
+        if (!auth) return false;
+        try {
+          const provider = new firebase.auth.GoogleAuthProvider();
+          provider.setCustomParameters({ prompt: "select_account" });
+          await auth.signInWithPopup(provider);
+          await verify(auth.currentUser);
+          return admin;
+        } catch (e) {
+          if (e.code !== "auth/popup-closed-by-user" && e.code !== "auth/cancelled-popup-request") {
+            setStatus("error", "Status: Gagal masuk (" + (e.code || e.message) + "). Pastikan domain situs ini terdaftar di Firebase Authentication > Authorized domains.");
           }
-        } catch (err) {
-          isSyncing = false;
-          updateStatusUI("error", `Status: Permintaan dari browser gagal (${err && err.message ? err.message : err}). Kemungkinan: akses bukan "Anyone", jaringan atau ekstensi memblokir script.google.com, atau URL /exec salah.`);
-          return null;
+          return false;
         }
       }
 
-      // Antrean aksi yang belum terkirim (disimpan di localStorage agar tidak hilang saat offline/refresh)
-      function loadQueue() {
-        try {
-          const q = JSON.parse(localStorage.getItem(CONFIG.storageKeyQueue) || "[]");
-          return Array.isArray(q) ? q : [];
-        } catch (e) { return []; }
-      }
-      function saveQueue(q) {
-        try { localStorage.setItem(CONFIG.storageKeyQueue, JSON.stringify(q)); } catch (e) {}
-      }
-      function pendingCount() {
-        return loadQueue().length;
+      function signOut() {
+        return (auth && auth.currentUser) ? auth.signOut().catch(() => {}) : Promise.resolve();
       }
 
-      async function postRaw(payload) {
-        try {
-          const response = await fetch(webAppUrl, {
-            method: "POST",
-            redirect: "follow",
-            headers: { "Content-Type": "text/plain;charset=utf-8" },
-            body: JSON.stringify({ ...payload, token })
-          });
-          const resData = await response.json();
-          if (resData && resData.status === "ok") return "ok";
-          if (resData && resData.message === "unauthorized") return "unauthorized";
-          return "rejected";
-        } catch (err) {
-          return "network";
+      // Sesi admin otomatis berakhir setelah 10 menit tanpa aktivitas
+      function resetIdle() {
+        if (!admin) return;
+        clearTimeout(idleTimer);
+        idleTimer = setTimeout(signOut, 10 * 60 * 1000);
+      }
+
+      const clean = (r) => ({ id: r.id, tanggal: r.tanggal, waktu: r.waktu, nama: r.nama, kelas: r.kelas, tujuan: r.tujuan, poin: r.poin, catatan: r.catatan || "" });
+
+      async function runBatches(ops) {
+        for (let i = 0; i < ops.length; i += 400) {
+          const b = db.batch();
+          ops.slice(i, i + 400).forEach((fn) => fn(b));
+          await b.commit();
         }
       }
 
-      let isFlushing = false;
-      // Kirim semua aksi tertunda secara berurutan. Berhenti di kegagalan pertama, data tetap aman di antrean.
-      async function flushQueue() {
-        if (!isEnabled() || isFlushing) return false;
-        isFlushing = true;
+      // Aksi: add (publik, hanya buat baru), bulkAdd/update/delete/clearAll/setTitle (admin)
+      async function pushAction(p) {
+        if (!db) return { ok: false };
+        const ts = () => firebase.firestore.FieldValue.serverTimestamp();
+        const col = db.collection("visits");
         try {
-          let queue = loadQueue();
-          if (queue.length === 0) return true;
-          updateStatusUI("syncing");
-          while (queue.length > 0) {
-            const result = await postRaw(queue[0]);
-            if (result === "network" || result === "unauthorized") {
-              const n = loadQueue().length;
-              updateStatusUI("error", result === "unauthorized"
-                ? "Status: Tautan koneksi tidak berlaku (kunci salah/diganti). Salin tautan baru dari menu 📚 Perpustakaan di Google Sheets."
-                : `Status: ${n} data belum terkirim ke Google Sheets, akan dicoba lagi otomatis.`);
-              return false;
-            }
-            // "ok" atau "rejected" (ditolak validasi server): keluarkan dari antrean agar tidak macet
-            queue = loadQueue();
-            queue.shift();
-            saveQueue(queue);
+          switch (p.action) {
+            case "add": await col.doc(p.record.id).set({ ...clean(p.record), createdAt: ts() }); break;
+            case "bulkAdd": await runBatches((p.records || []).map((r) => (b) => b.set(col.doc(r.id), { ...clean(r), createdAt: ts() }))); break;
+            case "update": await col.doc(p.record.id).set(clean(p.record), { merge: true }); break;
+            case "delete": await col.doc(p.id).delete(); break;
+            case "clearAll": { const all = await col.get(); await runBatches(all.docs.map((d) => (b) => b.delete(d.ref))); break; }
+            case "setTitle": await db.doc("settings/main").set({ libraryTitle: p.title }, { merge: true }); break;
           }
-          updateStatusUI("online");
-          return true;
-        } finally {
-          isFlushing = false;
+          return { ok: true };
+        } catch (e) {
+          if (e.code === "permission-denied") return { ok: false, denied: true, duplicate: p.action === "add" };
+          setStatus("error", "Status: Gagal menyimpan ke Firebase (" + (e.code || e.message) + ").");
+          return { ok: false };
         }
       }
 
-      // Mengirim aksi (add, update, delete, clearAll, setTitle, bulkAdd): masuk antrean lalu dikirim
-      async function pushAction(payload) {
-        if (!isEnabled()) return false;
-        const q = loadQueue();
-        q.push(payload);
-        saveQueue(q);
-        return flushQueue();
-      }
+      async function listAdmins() { const s = await db.collection("admins").get(); return s.docs.map((d) => d.id).sort(); }
+      function addAdmin(email) { return db.doc("admins/" + email).set({ addedBy: adminEmail(), addedAt: firebase.firestore.FieldValue.serverTimestamp() }); }
+      function removeAdmin(email) { return db.doc("admins/" + email).delete(); }
 
-      function startAutoPolling(callback) {
-        if (autoSyncTimer) clearInterval(autoSyncTimer);
-        autoSyncTimer = setInterval(() => {
-          if (isEnabled() && !document.hidden) {
-            callback();
-          }
-        }, 15000); // Sinkron otomatis setiap 15 detik antar perangkat
-      }
-
-      return { init, parseConnection, getUrl, getToken, setToken, isEnabled, setUrl, updateStatusUI, pullAll, pushAction, flushQueue, pendingCount, startAutoPolling };
+      return { init, isEnabled, isAdmin, adminEmail, signIn, signOut, pushAction, listAdmins, addAdmin, removeAdmin };
     })();
 
     /**
@@ -1553,11 +1436,18 @@
       let visits = [];
       let libraryTitle = CONFIG.namaPerpustakaanDefault;
       let activeGrade = "Kelas 1";
-      let adminUnlockedUntil = 0;
+      let deviceVisits = [];  // absen yang dibuat di perangkat ini (dipakai saat belum login admin)
+      let adminLive = false;  // true saat admin login dan data berasal dari Firebase
 
       function getGradeForRombel(rombelName) {
         const found = CONFIG.rombelByGrade.find(g => g.rombels.includes(rombelName));
         return found ? found.tingkat : "Kelas 1";
+      }
+
+      // ID deterministik: absen yang sama (tanggal+nama+kelas+kegiatan) otomatis ditolak aturan Firestore
+      function makeVisitId(tanggal, nama, kelas, tujuan) {
+        const slug = (t) => String(t).toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+        return `${tanggal}_${slug(nama)}_${slug(kelas)}_${slug(tujuan)}`.substring(0, 200);
       }
 
       function getTodayISO() {
@@ -1610,7 +1500,6 @@
       // -----------------------------------------------------------------------
       async function init() {
         SoundFX.init();
-        CloudSync.init();
         loadFromLocalStorage();
         renderLibraryTitle();
         renderFormOptions();
@@ -1621,11 +1510,12 @@
         startLiveClock();
         refreshAllViews();
 
-        // Jika terhubung ke Cloud, tarik data terbaru dari Google Sheets saat halaman dibuka
-        if (CloudSync.isEnabled()) {
-          await syncNow(false);
-        }
-        CloudSync.startAutoPolling(() => syncNow(false));
+        CloudSync.init({
+          onTitle: applyCloudTitle,
+          onVisits: applyCloudVisits,
+          onAdminChange,
+          onDenied: (email) => showToast(`Akun ${email} belum terdaftar sebagai admin.`, "error")
+        });
       }
 
       function loadFromLocalStorage() {
@@ -1637,7 +1527,8 @@
               visits = parsed.map(item => ({
                 ...item,
                 poin: getPointsForPurpose(item.tujuan, item.poin)
-              }));
+              })).filter(v => v.tanggal >= getPastDateISO(14));
+              deviceVisits = visits;
             }
           }
           const savedTitle = localStorage.getItem(CONFIG.storageKeyTitle);
@@ -1648,6 +1539,7 @@
       }
 
       function saveVisitsToLocalStorage() {
+        if (adminLive) return; // data cloud tidak disimpan di browser
         try {
           localStorage.setItem(CONFIG.storageKeyData, JSON.stringify(visits));
         } catch (err) {}
@@ -1657,124 +1549,98 @@
       // SINKRONISASI CLOUD (TARIK & PERBARUI DATA DI SEMUA PERANGKAT)
       // -----------------------------------------------------------------------
       async function syncNow(manualTrigger = false) {
+        if (!manualTrigger) return;
         if (!CloudSync.isEnabled()) {
-          if (manualTrigger) {
-            switchTab('tab-settings');
-            showToast("Tempelkan URL Web App Google Sheets terlebih dahulu untuk sinkronisasi online.", "info");
-          }
+          showToast("Firebase belum dikonfigurasi. Isi CONFIG.firebase di index.html.", "warning");
           return;
         }
+        showToast(CloudSync.isAdmin()
+          ? "Data tersinkron otomatis secara realtime."
+          : "Masuk sebagai admin untuk melihat seluruh data. Absen baru tetap terkirim otomatis.", "info");
+      }
 
-        const spinEl = document.getElementById("sync-spinner-icon");
-        if (spinEl) spinEl.classList.add("animate-spin");
+      function applyCloudTitle(t) {
+        libraryTitle = t;
+        try { localStorage.setItem(CONFIG.storageKeyTitle, t); } catch (e) {}
+        renderLibraryTitle();
+      }
 
-        await CloudSync.flushQueue();
-        if (CloudSync.pendingCount() > 0) {
-          if (spinEl) spinEl.classList.remove("animate-spin");
-          if (manualTrigger) {
-            showToast(`${CloudSync.pendingCount()} data belum terkirim ke Cloud. Periksa internet atau tautan koneksi, lalu coba lagi.`, "warning");
-          }
-          return;
-        }
+      function applyCloudVisits(list) {
+        visits = list.map((item) => ({
+          id: String(item.id || ""),
+          tanggal: String(item.tanggal || getTodayISO()).substring(0, 10),
+          waktu: String(item.waktu || "08:00"),
+          nama: String(item.nama || ""),
+          kelas: String(item.kelas || ""),
+          tujuan: String(item.tujuan || "Bermain"),
+          poin: getPointsForPurpose(item.tujuan, item.poin),
+          catatan: String(item.catatan || "")
+        })).sort((a, b) => (b.tanggal + b.waktu).localeCompare(a.tanggal + a.waktu));
+        updateStudentDatalist();
+        refreshAllViews();
+      }
 
-        const cloudData = await CloudSync.pullAll();
-        if (spinEl) spinEl.classList.remove("animate-spin");
-
-        if (cloudData && Array.isArray(cloudData.visits)) {
-          visits = cloudData.visits.map(item => ({
-            id: String(item.id || ""),
-            tanggal: String(item.tanggal || getTodayISO()).substring(0, 10),
-            waktu: String(item.waktu || "08:00"),
-            nama: String(item.nama || ""),
-            kelas: String(item.kelas || ""),
-            tujuan: String(item.tujuan || "Bermain"),
-            poin: getPointsForPurpose(item.tujuan, item.poin),
-            catatan: String(item.catatan || "")
-          }));
-
-          if (cloudData.libraryTitle && cloudData.libraryTitle.trim() !== "") {
-            libraryTitle = cloudData.libraryTitle.trim();
-            localStorage.setItem(CONFIG.storageKeyTitle, libraryTitle);
-            renderLibraryTitle();
-          }
-
-          saveVisitsToLocalStorage();
+      function onAdminChange(isAdminNow) {
+        adminLive = isAdminNow;
+        if (!isAdminNow) {
+          visits = deviceVisits;
           updateStudentDatalist();
           refreshAllViews();
-
-          if (manualTrigger) {
-            showToast("Data berhasil disinkronkan dari Cloud!", "success");
+          const adminTabActive = ['tab-spreadsheet', 'tab-stats', 'tab-settings']
+            .some((id) => document.getElementById(id)?.classList.contains('active'));
+          if (adminTabActive) {
+            doSwitchTab('tab-checkin');
+            showToast("Sesi admin berakhir. Masuk lagi untuk membuka data.", "info");
           }
-        } else if (manualTrigger) {
-          showToast("Gagal menyinkronkan dengan Cloud. Lihat keterangan Status di bawah kolom Tautan Koneksi (Pengaturan).", "error");
         }
+        renderAdminPanel();
       }
 
-      async function saveCloudUrl() {
-        const inputEl = document.getElementById("cloud-webapp-url");
-        if (!inputEl) return;
-        const conn = CloudSync.parseConnection(inputEl.value);
-
-        if (!conn.url) {
-          showToast("Tautan tidak valid. Salin Tautan Koneksi dari menu 📚 Perpustakaan di Google Sheets.", "warning");
-          return;
-        }
-
-        const tokenFinal = conn.token || CloudSync.getToken();
-        if (!tokenFinal) {
-          showToast("Tautan belum berisi kunci akses. Salin ulang Tautan Koneksi lengkap dari Google Sheets.", "warning");
-          return;
-        }
-
-        CloudSync.setToken(tokenFinal);
-        CloudSync.setUrl(conn.url);
-        showToast("Menghubungkan ke Google Sheets...", "info");
-        await syncNow(true);
+      async function renderAdminPanel() {
+        const st = document.getElementById('admin-auth-status');
+        const list = document.getElementById('admin-list');
+        if (!st) return;
+        if (!CloudSync.isEnabled()) { st.textContent = "Firebase belum dikonfigurasi."; if (list) list.innerHTML = ""; return; }
+        if (!CloudSync.isAdmin()) { st.textContent = "Belum masuk."; if (list) list.innerHTML = ""; return; }
+        st.textContent = `Masuk sebagai ${CloudSync.adminEmail()}`;
+        try {
+          const emails = await CloudSync.listAdmins();
+          list.innerHTML = emails.map((e) => `
+            <li class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-white border border-blue-100">
+              <span class="truncate font-semibold text-slate-700">${escapeHTML(e)}</span>
+              ${e === CloudSync.adminEmail().toLowerCase() ? '<span class="text-[10px] text-slate-400">Anda</span>' :
+                `<button data-email="${escapeHTML(e)}" onclick="App.removeAdminAccount(this.dataset.email)" class="text-rose-600 font-bold cursor-pointer">Hapus</button>`}
+            </li>`).join("");
+        } catch (e) {}
       }
 
-      function disconnectCloud() {
+      async function addAdminAccount() {
+        const el = document.getElementById('admin-new-email');
+        const email = (el?.value || "").trim().toLowerCase();
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showToast("Format email tidak valid.", "warning"); return; }
+        try {
+          await CloudSync.addAdmin(email);
+          el.value = "";
+          showToast(`${email} didaftarkan sebagai admin.`, "success");
+          renderAdminPanel();
+        } catch (e) { showToast("Gagal mendaftarkan admin.", "error"); }
+      }
+
+      function removeAdminAccount(email) {
         openModal({
-          title: "Putuskan Koneksi Cloud?",
-          message: "Perangkat ini akan kembali ke mode penyimpanan lokal saja. Data yang sudah ada di Google Sheets tetap aman.",
-          icon: "🔌",
-          confirmText: "Ya, Putuskan",
+          title: "Cabut Akses Admin?",
+          message: `Akun ${email} tidak akan bisa membuka data lagi.`,
+          icon: "🔐",
+          confirmText: "Ya, Cabut",
           confirmColor: "bg-rose-600 hover:bg-rose-700",
-          onConfirm: () => {
-            CloudSync.setUrl("");
-            showToast("Koneksi Cloud diputuskan.", "info");
+          onConfirm: async () => {
+            try { await CloudSync.removeAdmin(email); renderAdminPanel(); } catch (e) { showToast("Gagal mencabut akses.", "error"); }
           }
         });
       }
 
-      function copyMagicShareLink() {
-        const baseUrl = window.location.href.split("?")[0];
-        const cloudUrl = CloudSync.getUrl();
-        const cloudKey = CloudSync.getToken();
-        const shareLink = cloudUrl
-          ? `${baseUrl}?cloud=${encodeURIComponent(cloudUrl)}${cloudKey ? `&key=${encodeURIComponent(cloudKey)}` : ""}`
-          : baseUrl;
-
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(shareLink).then(() => {
-            showToast("Tautan Multi-Device disalin (berisi kunci akses, jangan dibagikan ke siswa). Buka di HP, Laptop, atau IFP.", "success");
-          }).catch(() => {
-            promptCopyFallback(shareLink);
-          });
-        } else {
-          promptCopyFallback(shareLink);
-        }
-      }
-
-      function promptCopyFallback(link) {
-        openModal({
-          title: "Salin Tautan Multi-Device",
-          message: "Salin tautan di bawah ini dan buka di perangkat lain agar otomatis terhubung:",
-          icon: "📲",
-          showInput: true,
-          defaultValue: link,
-          confirmText: "Tutup",
-          onConfirm: () => {}
-        });
+      function adminSignOut() {
+        CloudSync.signOut();
       }
 
       // -----------------------------------------------------------------------
@@ -1811,7 +1677,7 @@
       }
 
       function editLibraryName() {
-        if (Date.now() >= adminUnlockedUntil) { requireAdmin(editLibraryName); return; }
+        if (!CloudSync.isAdmin()) { requireAdmin(editLibraryName); return; }
         openModal({
           title: "Ubah Nama Perpustakaan / Sekolah",
           message: "Ketik nama perpustakaan atau nama SD Anda. Jika terhubung ke Cloud, nama ini ikut berubah di semua perangkat.",
@@ -1857,35 +1723,27 @@
         showToast(isNowOn ? "Efek suara & sapaan absen aktif." : "Mode senyap aktif.", "info");
       }
 
-      // Bagian khusus pustakawan/admin dilindungi PIN (terbuka 5 menit). Ini pencegah bagi siswa;
-      // pengamanan data yang sebenarnya ada pada TOKEN di skrip Apps Script.
+      // Bagian admin hanya untuk akun Google yang terdaftar di koleksi "admins" Firestore
       function requireAdmin(onOk) {
-        if (Date.now() < adminUnlockedUntil) { onOk(); return; }
+        if (CloudSync.isAdmin()) { onOk(); return; }
         openModal({
           title: "Khusus Pustakawan / Admin",
-          message: "Masukkan PIN untuk membuka bagian ini.",
+          message: "Masuk dengan akun Google yang sudah didaftarkan sebagai admin untuk membuka bagian ini.",
           icon: "🔒",
-          showInput: true,
-          inputType: "password",
-          defaultValue: "",
-          confirmText: "Buka",
-          onConfirm: (val) => {
-            if ((val || "").trim() === CONFIG.adminPin) {
-              adminUnlockedUntil = Date.now() + 5 * 60 * 1000;
-              onOk();
-            } else {
-              showToast("PIN salah.", "error");
-            }
+          confirmText: "Masuk dengan Google",
+          onConfirm: async () => {
+            const ok = await CloudSync.signIn();
+            if (ok && CloudSync.isAdmin()) onOk();
           }
         });
       }
 
       function switchTab(tabId) {
-        if (tabId === 'tab-spreadsheet' || tabId === 'tab-settings') {
+        if (tabId === 'tab-spreadsheet' || tabId === 'tab-stats' || tabId === 'tab-settings') {
           requireAdmin(() => doSwitchTab(tabId));
           return;
         }
-        if (tabId === 'tab-checkin') adminUnlockedUntil = 0;
+        if (tabId === 'tab-checkin') CloudSync.signOut();
         doSwitchTab(tabId);
       }
 
@@ -1907,6 +1765,7 @@
 
         if (tabId === 'tab-stats') renderStatistics();
         else if (tabId === 'tab-spreadsheet') renderSpreadsheetTable();
+        else if (tabId === 'tab-settings') renderAdminPanel();
       }
 
       // -----------------------------------------------------------------------
@@ -2096,7 +1955,7 @@
         }
 
         const newRecord = {
-          id: `v_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
+          id: makeVisitId(getTodayISO(), formattedName, kelas, tujuan),
           tanggal: getTodayISO(),
           waktu: waktu,
           nama: formattedName,
@@ -2132,9 +1991,15 @@
         showToast(`Hore ${formattedName} (${kelas})! Kamu mendapat +${poinDidapat} Poin!`, "success");
         nameInput.focus();
 
-        // Kirim ke Google Sheets di latar belakang jika Cloud aktif
+        // Kirim ke Firebase di latar belakang (antre otomatis saat offline)
         if (CloudSync.isEnabled()) {
-          await CloudSync.pushAction({ action: "add", record: newRecord });
+          const res = await CloudSync.pushAction({ action: "add", record: newRecord });
+          if (res && res.duplicate) {
+            visits = visits.filter(v => v.id !== newRecord.id);
+            saveVisitsToLocalStorage();
+            refreshAllViews();
+            showToast(`${formattedName} sudah tercatat "${tujuan}" hari ini (perangkat lain). Poin tidak ganda.`, "warning");
+          }
         }
       }
 
@@ -2195,7 +2060,7 @@
       }
 
       function openEditVisitModal(id) {
-        if (Date.now() >= adminUnlockedUntil) { requireAdmin(() => openEditVisitModal(id)); return; }
+        if (!CloudSync.isAdmin()) { requireAdmin(() => openEditVisitModal(id)); return; }
         const record = visits.find(v => v.id === id);
         if (!record) return;
 
@@ -2697,7 +2562,7 @@
       // HAPUS & REFRESH
       // -----------------------------------------------------------------------
       function confirmDeleteVisit(id, nama) {
-        if (Date.now() >= adminUnlockedUntil) { requireAdmin(() => confirmDeleteVisit(id, nama)); return; }
+        if (!CloudSync.isAdmin()) { requireAdmin(() => confirmDeleteVisit(id, nama)); return; }
         openModal({
           title: "Hapus Catatan Kunjungan?",
           message: `Apakah Anda yakin ingin menghapus data absen atas nama "${nama}"? Perubahan akan tersinkron ke semua perangkat.`,
@@ -2740,7 +2605,7 @@
       // EKSPOR CSV & CETAK
       // -----------------------------------------------------------------------
       function exportToCSV() {
-        if (Date.now() >= adminUnlockedUntil) { requireAdmin(exportToCSV); return; }
+        if (!CloudSync.isAdmin()) { requireAdmin(exportToCSV); return; }
         if (visits.length === 0) {
           showToast("Belum ada data kunjungan untuk diunduh.", "warning");
           return;
@@ -2791,7 +2656,7 @@
       // DATA DEMO & RESET
       // -----------------------------------------------------------------------
       async function seedDemoData() {
-        if (Date.now() >= adminUnlockedUntil) { requireAdmin(seedDemoData); return; }
+        if (!CloudSync.isAdmin()) { requireAdmin(seedDemoData); return; }
         const samplePool = [
           { nama: "Alya Putri Ramadhani", kelas: "Kelas 4 Biola", tujuan: "Peminjaman Buku", poin: 3, catatan: "Ensiklopedia Hewan Laut" },
           { nama: "Bima Sakti Nugroho", kelas: "Kelas 5 Abu Bakar", tujuan: "Berkunjung dan Membaca Buku", poin: 2, catatan: "Petualangan Laskar Pelangi" },
@@ -2838,7 +2703,7 @@
       }
 
       function confirmClearAllData() {
-        if (Date.now() >= adminUnlockedUntil) { requireAdmin(confirmClearAllData); return; }
+        if (!CloudSync.isAdmin()) { requireAdmin(confirmClearAllData); return; }
         if (visits.length === 0) {
           showToast("Data sudah kosong, tidak ada yang perlu dihapus.", "info");
           return;
@@ -2854,7 +2719,7 @@
             setTimeout(() => {
               openModal({
                 title: "Hapus Permanen Semua Data? (2/2)",
-                message: "Tindakan ini akan mengosongkan seluruh riwayat kunjungan (termasuk di Google Sheets jika terhubung).",
+                message: "Tindakan ini akan mengosongkan seluruh riwayat kunjungan (termasuk di Firebase jika terhubung).",
                 icon: "🚨",
                 confirmText: "Ya, Kosongkan Semua",
                 confirmColor: "bg-rose-600 hover:bg-rose-700",
@@ -2947,9 +2812,9 @@
       return {
         init,
         syncNow,
-        saveCloudUrl,
-        disconnectCloud,
-        copyMagicShareLink,
+        adminSignOut,
+        addAdminAccount,
+        removeAdminAccount,
         switchTab,
         editLibraryName,
         saveLibraryNameFromSettings,
