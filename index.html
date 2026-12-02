@@ -1431,7 +1431,16 @@
         try {
           const fetchUrl = `${webAppUrl}${webAppUrl.includes("?") ? "&" : "?"}action=getAll&token=${encodeURIComponent(token)}&t=${Date.now()}`;
           const response = await fetch(fetchUrl, { method: "GET", redirect: "follow" });
-          const data = await response.json();
+          const raw = await response.text();
+          let data = null;
+          try {
+            data = JSON.parse(raw);
+          } catch (parseErr) {
+            isSyncing = false;
+            const judul = (raw.match(/<title>([^<]*)<\/title>/i) || [])[1] || raw.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+            updateStatusUI("error", `Status: Skrip membalas halaman Google, bukan data (HTTP ${response.status}): "${judul.substring(0, 140)}". Periksa deploy versi terbaru dan akses "Anyone".`);
+            return null;
+          }
           isSyncing = false;
           if (data && data.status === "ok" && Array.isArray(data.visits)) {
             updateStatusUI("online");
@@ -1448,7 +1457,7 @@
           }
         } catch (err) {
           isSyncing = false;
-          updateStatusUI("error", "Status: Skrip tidak terjangkau. Pastikan Deploy sebagai Web app dengan akses \"Anyone\" (bukan hanya akun tertentu) dan URL /exec benar, serta internet aktif.");
+          updateStatusUI("error", `Status: Permintaan dari browser gagal (${err && err.message ? err.message : err}). Kemungkinan: akses bukan "Anyone", jaringan atau ekstensi memblokir script.google.com, atau URL /exec salah.`);
           return null;
         }
       }
