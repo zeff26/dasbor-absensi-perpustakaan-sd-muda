@@ -332,7 +332,7 @@
                     onclick="App.editLibraryName()" 
                     title="Klik untuk mengubah nama perpustakaan"
                     class="text-base sm:text-xl font-black tracking-tight editable-title truncate">
-                  Perpustakaan Arunika SD Kreatif Muhammadiyah 2 Tulangan Sidoarjo
+                  Perpustakaan SD Muda Tusida
                 </h1>
                 <button onclick="App.editLibraryName()" 
                         title="Ubah Nama Perpustakaan"
@@ -475,7 +475,7 @@
                   Assalamu'alaikum, Sahabat Literasi! 🌙
                 </div>
                 <div class="text-[11px] text-emerald-700 font-medium truncate">
-                  Isi absen dari HP, Laptop, atau IFP — data langsung tersimpan online!
+                  Yuk, isi absen agar mendapatkan reward perpustakaan!
                 </div>
               </div>
             </div>
@@ -490,7 +490,7 @@
             <div>
               <div class="flex items-center justify-between mb-1">
                 <label for="visitor-name" class="text-xs sm:text-sm font-extrabold text-slate-700">
-                  1. Nama Lengkap Pengunjung <span class="text-rose-500">*</span>
+                  1. Nama Pengunjung <span class="text-rose-500">*</span>
                 </label>
                 <span class="text-[11px] text-slate-400 hidden sm:inline">💡 Ketik nama untuk isi rombel otomatis</span>
               </div>
@@ -508,7 +508,7 @@
             <div class="bg-slate-50/90 p-2 sm:p-2.5 rounded-2xl border border-slate-200/80">
               <div class="flex items-center justify-between mb-1.5">
                 <label class="text-xs sm:text-sm font-extrabold text-slate-700">
-                  2. Pilih Tingkat &amp; Rombel Kelas <span class="text-rose-500">*</span>
+                  2. Pilih Kelas &amp; Rombel Kelas <span class="text-rose-500">*</span>
                 </label>
                 <span id="selected-rombel-indicator" class="text-[11px] font-extrabold px-2 py-0.5 rounded-md bg-slate-200 text-slate-600">
                   Belum dipilih
@@ -533,6 +533,21 @@
               <div id="purpose-selector-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-2"></div>
               <input type="hidden" id="selected-purpose" required />
             </div>
+            /* Tombol Pilihan Jumlah Buku Pinjaman */
+    .book-count-pill {
+      transition: all 0.14s ease;
+      border: 2px solid #fcd34d;
+      user-select: none;
+    }
+    .book-count-pill:hover {
+      background-color: #fef3c7;
+    }
+    .book-count-pill.selected {
+      background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+      border-color: #b45309;
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(245, 158, 11, 0.35);
+    }
 
             <!-- 4. Catatan Opsional + Tombol Submit -->
             <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center pt-0.5">
