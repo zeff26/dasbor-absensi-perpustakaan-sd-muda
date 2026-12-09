@@ -3,13 +3,20 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Dasbor Absen Kunjungan Perpustakaan SD Muda Tusida</title>
+  <title>Dasbor Absen Kunjungan Perpustakaan SD</title>
+  <!-- Tailwind CSS CDN untuk tata letak responsif cepat (HP, Laptop/PC, IFP) -->
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
 
   <style>
+    /* ==========================================================================
+       SISTEM DESAIN NO-SCROLL KIOSK (100dvh UNTUK LAPTOP/PC & IFP)
+       ========================================================================== */
     :root {
       --primary: #2563eb;
       --primary-dark: #1d4ed8;
@@ -39,13 +46,30 @@
       padding: 0;
     }
 
-    .thin-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
-    .thin-scroll::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 999px; }
-    .thin-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
-    .thin-scroll::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    .thin-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .thin-scroll::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 999px;
+    }
+    .thin-scroll::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 999px;
+    }
+    .thin-scroll::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
 
-    .tab-panel { display: none; animation: fadeSlideIn 0.2s ease-out; }
-    .tab-panel.active { display: flex; flex-direction: column; }
+    .tab-panel {
+      display: none;
+      animation: fadeSlideIn 0.2s ease-out;
+    }
+    .tab-panel.active {
+      display: flex;
+      flex-direction: column;
+    }
     @keyframes fadeSlideIn {
       from { opacity: 0; transform: translateY(4px); }
       to { opacity: 1; transform: translateY(0); }
@@ -58,8 +82,11 @@
       82% { opacity: 1; transform: translate(-50%, -14px) scale(1); }
       100% { opacity: 0; transform: translate(-50%, -36px) scale(0.95); }
     }
-    .reward-burst { animation: floatReward 2.4s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .reward-burst {
+      animation: floatReward 2.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
 
+    /* Animasi Karakter Anak Muslim Ceria */
     @keyframes muslimKidFloat {
       0%, 100% { transform: translateY(0px) rotate(0deg); }
       50% { transform: translateY(-4px) rotate(1.5deg); }
@@ -72,18 +99,34 @@
       0%, 100% { opacity: 0.45; transform: scale(0.85); }
       50% { opacity: 1; transform: scale(1.2); }
     }
-    .anim-kid-float { animation: muslimKidFloat 3.2s ease-in-out infinite; }
-    .anim-kid-float-delay { animation: muslimKidFloat 3.2s ease-in-out 1.4s infinite; }
-    .anim-book-pulse { transform-origin: center; animation: bookPulse 2.8s ease-in-out infinite; }
-    .anim-star-twinkle { transform-origin: center; animation: starTwinkle 2.2s ease-in-out infinite; }
+    .anim-kid-float {
+      animation: muslimKidFloat 3.2s ease-in-out infinite;
+    }
+    .anim-kid-float-delay {
+      animation: muslimKidFloat 3.2s ease-in-out 1.4s infinite;
+    }
+    .anim-book-pulse {
+      transform-origin: center;
+      animation: bookPulse 2.8s ease-in-out infinite;
+    }
+    .anim-star-twinkle {
+      transform-origin: center;
+      animation: starTwinkle 2.2s ease-in-out infinite;
+    }
 
+    /* Tombol Tingkat Kelas */
     .grade-pill {
       transition: all 0.14s ease;
       border: 2px solid #e2e8f0;
       user-select: none;
     }
-    .grade-pill:hover { border-color: #93c5fd; background-color: #f8fafc; }
-    .grade-pill:active { transform: scale(0.96); }
+    .grade-pill:hover {
+      border-color: #93c5fd;
+      background-color: #f8fafc;
+    }
+    .grade-pill:active {
+      transform: scale(0.96);
+    }
     .grade-pill.selected {
       background: linear-gradient(135deg, #2563eb 0%, #4f46e5 100%);
       border-color: #1d4ed8;
@@ -91,13 +134,19 @@
       box-shadow: 0 3px 10px rgba(37, 99, 235, 0.25);
     }
 
+    /* Tombol Rombel Spesifik */
     .rombel-pill {
       transition: all 0.14s ease;
       border: 2px solid #cbd5e1;
       user-select: none;
     }
-    .rombel-pill:hover { border-color: #60a5fa; background-color: #eff6ff; }
-    .rombel-pill:active { transform: scale(0.96); }
+    .rombel-pill:hover {
+      border-color: #60a5fa;
+      background-color: #eff6ff;
+    }
+    .rombel-pill:active {
+      transform: scale(0.96);
+    }
     .rombel-pill.selected {
       background: linear-gradient(135deg, #059669 0%, #0d9488 100%);
       border-color: #047857;
@@ -105,41 +154,57 @@
       box-shadow: 0 3px 10px rgba(16, 185, 129, 0.28);
     }
 
+    /* Kartu Tujuan Kunjungan Berhadiah Poin */
     .purpose-card {
       transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
       border: 2px solid #e2e8f0;
       user-select: none;
     }
-    .purpose-card:hover { border-color: #93c5fd; background-color: #f8fafc; }
-    .purpose-card:active { transform: scale(0.98); }
+    .purpose-card:hover {
+      border-color: #93c5fd;
+      background-color: #f8fafc;
+    }
+    .purpose-card:active {
+      transform: scale(0.98);
+    }
     .purpose-card.selected {
       border-color: var(--primary);
       background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
       box-shadow: 0 4px 12px rgba(37, 99, 235, 0.16);
     }
-    .purpose-card.selected .purpose-check { opacity: 1; transform: scale(1); }
-
-    .book-count-pill {
-      transition: all 0.14s ease;
-      border: 2px solid #fcd34d;
-      user-select: none;
-    }
-    .book-count-pill:hover { background-color: #fef3c7; }
-    .book-count-pill.selected {
-      background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
-      border-color: #b45309;
-      color: #ffffff;
-      box-shadow: 0 2px 8px rgba(245, 158, 11, 0.35);
+    .purpose-card.selected .purpose-check {
+      opacity: 1;
+      transform: scale(1);
     }
 
-    .spreadsheet-table { border-collapse: separate; border-spacing: 0; width: 100%; }
-    .spreadsheet-table th, .spreadsheet-table td { border-right: 1px solid #cbd5e1; border-bottom: 1px solid #cbd5e1; }
-    .spreadsheet-table th:first-child, .spreadsheet-table td:first-child { border-left: 1px solid #cbd5e1; }
-    .spreadsheet-table thead tr:first-child th { border-top: 1px solid #cbd5e1; }
-    .spreadsheet-table tbody tr:nth-child(even) { background-color: #f8fafc; }
-    .spreadsheet-table tbody tr:hover { background-color: #eff6ff; }
+    /* Gaya Tabel Spreadsheet Interaktif */
+    .spreadsheet-table {
+      border-collapse: separate;
+      border-spacing: 0;
+      width: 100%;
+    }
+    .spreadsheet-table th,
+    .spreadsheet-table td {
+      border-right: 1px solid #cbd5e1;
+      border-bottom: 1px solid #cbd5e1;
+    }
+    .spreadsheet-table th:first-child,
+    .spreadsheet-table td:first-child {
+      border-left: 1px solid #cbd5e1;
+    }
+    .spreadsheet-table thead tr:first-child th {
+      border-top: 1px solid #cbd5e1;
+    }
+    .spreadsheet-table tbody tr:nth-child(even) {
+      background-color: #f8fafc;
+    }
+    .spreadsheet-table tbody tr:hover {
+      background-color: #eff6ff;
+    }
 
-    .bar-fill { transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1); }
+    .bar-fill {
+      transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
 
     .editable-title {
       border-bottom: 2px dashed rgba(255, 255, 255, 0.55);
@@ -148,7 +213,9 @@
       padding: 1px 6px;
       border-radius: 6px;
     }
-    .editable-title:hover { background-color: rgba(255, 255, 255, 0.16); }
+    .editable-title:hover {
+      background-color: rgba(255, 255, 255, 0.16);
+    }
 
     #toast-container {
       position: fixed;
@@ -162,16 +229,56 @@
     }
 
     @media print {
-      html, body { height: auto !important; overflow: visible !important; background: #ffffff !important; color: #000000 !important; font-size: 11pt; }
-      .no-print { display: none !important; }
-      .print-only { display: block !important; }
-      .print-container { height: auto !important; overflow: visible !important; box-shadow: none !important; border: none !important; padding: 0 !important; margin: 0 !important; width: 100% !important; max-width: 100% !important; }
-      .tab-panel { display: none !important; }
-      #tab-spreadsheet { display: block !important; height: auto !important; overflow: visible !important; }
-      .spreadsheet-scroll-wrap { overflow: visible !important; max-height: none !important; height: auto !important; }
-      table, .spreadsheet-table { width: 100% !important; border-collapse: collapse !important; }
-      th, td { border: 1px solid #334155 !important; padding: 6px 8px !important; color: #000000 !important; }
-      thead, tfoot { background-color: #f1f5f9 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      html, body {
+        height: auto !important;
+        overflow: visible !important;
+        background: #ffffff !important;
+        color: #000000 !important;
+        font-size: 11pt;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .print-only {
+        display: block !important;
+      }
+      .print-container {
+        height: auto !important;
+        overflow: visible !important;
+        box-shadow: none !important;
+        border: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+      }
+      .tab-panel {
+        display: none !important;
+      }
+      #tab-spreadsheet {
+        display: block !important;
+        height: auto !important;
+        overflow: visible !important;
+      }
+      .spreadsheet-scroll-wrap {
+        overflow: visible !important;
+        max-height: none !important;
+        height: auto !important;
+      }
+      table, .spreadsheet-table {
+        width: 100% !important;
+        border-collapse: collapse !important;
+      }
+      th, td {
+        border: 1px solid #334155 !important;
+        padding: 6px 8px !important;
+        color: #000000 !important;
+      }
+      thead, tfoot {
+        background-color: #f1f5f9 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
     }
   </style>
 </head>
@@ -180,12 +287,14 @@
   <!-- BANNER ANIMASI REWARD POIN -->
   <div id="reward-celebration-layer" class="fixed inset-0 pointer-events-none z-50 overflow-hidden"></div>
 
-  <!-- HEADER UTAMA -->
+  <!-- ========================================================================
+       HEADER UTAMA RINGKAS (NO-SCROLL + STATUS SINKRONISASI CLOUD MULTI-DEVICE)
+       ======================================================================== -->
   <header class="bg-gradient-to-r from-emerald-700 via-teal-600 to-blue-700 text-white shadow-md shrink-0 no-print">
     <div class="max-w-[1440px] mx-auto px-3 sm:px-5 py-2 sm:py-2.5">
       <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2">
         
-        <!-- Kiri: Maskot Anak Muslim & Nama Perpustakaan -->
+        <!-- Kiri: Maskot SVG Anak Muslim + Identitas Perpustakaan -->
         <div class="flex items-center justify-between lg:justify-start gap-2.5">
           <div class="flex items-center gap-2.5 min-w-0">
             <div class="w-12 h-11 sm:w-14 sm:h-12 rounded-2xl bg-white/15 backdrop-blur-sm border border-amber-300/40 flex items-center justify-center shrink-0 overflow-hidden shadow-inner">
@@ -223,7 +332,7 @@
                     onclick="App.editLibraryName()" 
                     title="Klik untuk mengubah nama perpustakaan"
                     class="text-base sm:text-xl font-black tracking-tight editable-title truncate">
-                  Perpustakaan SD Muda Tusida
+                  Perpustakaan Arunika SD Kreatif Muhammadiyah 2 Tulangan Sidoarjo
                 </h1>
                 <button onclick="App.editLibraryName()" 
                         title="Ubah Nama Perpustakaan"
@@ -234,16 +343,18 @@
                 </button>
               </div>
               <div class="flex items-center gap-2 mt-0.5">
+                <!-- Indikator Status Sinkronisasi Cloud Multi-Device -->
                 <button onclick="App.syncNow(true)" id="cloud-status-pill"
                         title="Klik untuk menyegarkan data dari Cloud sekarang"
                         class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-white/15 hover:bg-white/25 text-[10px] sm:text-[11px] font-bold text-white transition cursor-pointer">
                   <span id="cloud-status-dot" class="w-2 h-2 rounded-full bg-amber-300"></span>
-                  <span id="cloud-status-text">Mode Lokal (Atur Cloud di Pengaturan)</span>
+                  <span id="cloud-status-text">Mode Lokal (isi konfigurasi Firebase)</span>
                 </button>
               </div>
             </div>
           </div>
 
+          <!-- Tombol Aksi Mobile -->
           <div class="flex lg:hidden items-center gap-1.5 shrink-0">
             <button onclick="App.syncNow(true)" title="Sinkronkan Data"
                     class="px-2.5 py-1.5 rounded-xl bg-white/15 text-white font-bold text-xs cursor-pointer">
@@ -256,7 +367,7 @@
           </div>
         </div>
 
-        <!-- Tengah: Navigasi Tab -->
+        <!-- Tengah: Navigasi Tab Utama -->
         <nav class="grid grid-cols-4 lg:flex items-center gap-1.5 sm:gap-2" aria-label="Navigasi Dasbor">
           <button onclick="App.switchTab('tab-checkin')" id="btn-tab-checkin"
                   class="tab-btn active flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-extrabold transition bg-white text-emerald-700 shadow-sm cursor-pointer">
@@ -287,12 +398,14 @@
         <!-- Kanan: Tombol Sync, Suara & Jam Digital -->
         <div class="hidden lg:flex items-center gap-2 shrink-0">
           <button onclick="App.syncNow(true)" id="btn-sync-desktop"
+                  title="Tarik data terbaru dari Firebase sekarang"
                   class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-white font-bold text-xs transition cursor-pointer">
             <span id="sync-spinner-icon">🔄</span>
             <span>Sinkron</span>
           </button>
 
           <button id="btn-sound-toggle" onclick="App.toggleSound()"
+                  title="Aktifkan/Matikan Efek Suara & Sapaan"
                   class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-400/25 hover:bg-amber-400/35 border border-amber-300/50 text-amber-200 font-bold text-xs transition cursor-pointer">
             <span class="sound-icon-sync">🔊</span>
             <span id="sound-label">Suara</span>
@@ -308,22 +421,27 @@
     </div>
   </header>
 
-  <!-- Header Cetak -->
+  <!-- Header Khusus Saat Dicetak -->
   <div class="hidden print-only mb-4 pb-3 border-b-2 border-slate-800">
-    <h1 id="print-library-title" class="text-xl font-bold uppercase text-center">REKAP KUNJUNGAN PERPUSTAKAAN SD MUDA TUSIDA</h1>
+    <h1 id="print-library-title" class="text-xl font-bold uppercase text-center">REKAP KUNJUNGAN PERPUSTAKAAN SD</h1>
     <p id="print-subtitle" class="text-sm text-center text-slate-700 mt-1">Laporan Kehadiran Pengunjung &amp; Poin Reward</p>
   </div>
 
-  <!-- KONTEN UTAMA APLIKASI -->
-  <main class="max-w-[1440px] w-full mx-auto px-3 sm:px-5 pt-2.5 sm:pt-3 pb-1.5 flex-1 min-h-0 flex flex-col print-container">
+  <!-- ========================================================================
+       KONTEN UTAMA APLIKASI (MENGISI SISA TINGGI LAYAR 100dvh TANPA SCROLL)
+       ======================================================================== -->
+  <main class="max-w-[1440px] w-full mx-auto px-3 sm:px-5 py-3 sm:py-3.5 flex-1 min-h-0 flex flex-col print-container">
 
-    <!-- TAB 1: ABSEN KUNJUNGAN & LIVE FEED HARI INI -->
+    <!-- ======================================================================
+         TAB 1: ABSEN KUNJUNGAN & LIVE FEED HARI INI
+         ====================================================================== -->
     <section id="tab-checkin" class="tab-panel active flex-1 min-h-0">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-3.5 sm:gap-4 flex-1 min-h-0">
 
-        <!-- KOLOM KIRI: FORM ABSEN -->
+        <!-- KOLOM KIRI (6 KOLOM): FORM ABSEN CEPAT DENGAN MASKOT ANAK MUSLIM & ROMBEL 2-LANGKAH -->
         <div class="lg:col-span-6 bg-white rounded-3xl shadow-md border-2 border-emerald-100 p-3.5 sm:p-4 flex flex-col justify-between min-h-0 no-print">
           
+          <!-- Banner Sapaan Karakter Anak Muslim Interaktif -->
           <div class="flex items-center justify-between gap-3 px-3 py-2 rounded-2xl bg-gradient-to-r from-emerald-50 via-teal-50 to-amber-50 border border-emerald-200/80 mb-2 shrink-0">
             <div class="flex items-center gap-2.5 min-w-0">
               <div class="w-12 h-11 rounded-xl bg-white border border-emerald-200 flex items-center justify-center shrink-0 shadow-2xs overflow-hidden">
@@ -357,7 +475,7 @@
                   Assalamu'alaikum, Sahabat Literasi! 🌙
                 </div>
                 <div class="text-[11px] text-emerald-700 font-medium truncate">
-                  Yuk, isi absen agar mendapatkan reward perpustakaan!
+                  Isi absen dari HP, Laptop, atau IFP — data langsung tersimpan online!
                 </div>
               </div>
             </div>
@@ -372,7 +490,7 @@
             <div>
               <div class="flex items-center justify-between mb-1">
                 <label for="visitor-name" class="text-xs sm:text-sm font-extrabold text-slate-700">
-                  1. Nama Pengunjung <span class="text-rose-500">*</span>
+                  1. Nama Lengkap Pengunjung <span class="text-rose-500">*</span>
                 </label>
                 <span class="text-[11px] text-slate-400 hidden sm:inline">💡 Ketik nama untuk isi rombel otomatis</span>
               </div>
@@ -386,11 +504,11 @@
               <datalist id="student-history-list"></datalist>
             </div>
 
-            <!-- 2. Pemilih Kelas & Rombel -->
+            <!-- 2. Pemilih Kelas 2-Langkah -->
             <div class="bg-slate-50/90 p-2 sm:p-2.5 rounded-2xl border border-slate-200/80">
               <div class="flex items-center justify-between mb-1.5">
                 <label class="text-xs sm:text-sm font-extrabold text-slate-700">
-                  2. Pilih Kelas &amp; Rombel Kelas <span class="text-rose-500">*</span>
+                  2. Pilih Tingkat &amp; Rombel Kelas <span class="text-rose-500">*</span>
                 </label>
                 <span id="selected-rombel-indicator" class="text-[11px] font-extrabold px-2 py-0.5 rounded-md bg-slate-200 text-slate-600">
                   Belum dipilih
@@ -402,34 +520,33 @@
               <input type="hidden" id="selected-class" required />
             </div>
 
-            <!-- 3. Pilihan Aktivitas / Tujuan Kunjungan -->
+            <!-- 3. Pilihan Aktivitas / Tujuan Kunjungan Berhadiah Poin -->
             <div>
               <div class="flex items-center justify-between mb-1">
                 <label class="text-xs sm:text-sm font-extrabold text-slate-700">
                   3. Kegiatan di Perpustakaan <span class="text-rose-500">*</span>
                 </label>
                 <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">
-                  ⭐ +3 Poin / Buku Pinjaman!
+                  ⭐ Berhadiah Poin!
                 </span>
               </div>
               <div id="purpose-selector-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-2"></div>
               <input type="hidden" id="selected-purpose" required />
+            </div>
 
-              <!-- Panel Jumlah Buku Pinjaman (Muncul saat "Peminjaman Buku" diklik) -->
-              <div id="book-count-panel" class="hidden mt-2 p-2.5 rounded-2xl bg-amber-50 border-2 border-amber-300 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                <div class="flex items-center gap-2">
-                  <span class="text-lg">📚</span>
-                  <div>
-                    <div class="text-xs font-extrabold text-amber-950">Berapa buku yang dipinjam?</div>
-                    <div class="text-[10px] font-semibold text-amber-800">1 Buku = +3 Poin • Total: <strong id="book-points-preview">+3 Poin</strong></div>
-                  </div>
+            <!-- 3b. Jumlah buku (hanya untuk Peminjaman Buku) -->
+            <div id="jumlah-buku-wrap" class="hidden">
+              <div class="flex items-center justify-between gap-3 p-2.5 rounded-2xl bg-amber-50 border border-amber-200">
+                <div class="text-xs font-extrabold text-amber-900 leading-snug">
+                  🎒 Berapa buku yang dipinjam?
+                  <div class="text-[10px] font-semibold text-amber-700">3 poin untuk setiap buku</div>
                 </div>
-                <div class="flex items-center gap-1.5">
-                  <button type="button" data-books="1" onclick="App.selectBookCount(1)" class="book-count-pill selected px-2.5 py-1.5 rounded-xl bg-white text-amber-950 text-xs font-black cursor-pointer">1 Buku</button>
-                  <button type="button" data-books="2" onclick="App.selectBookCount(2)" class="book-count-pill px-2.5 py-1.5 rounded-xl bg-white text-amber-950 text-xs font-black cursor-pointer">2 Buku</button>
-                  <button type="button" data-books="3" onclick="App.selectBookCount(3)" class="book-count-pill px-2.5 py-1.5 rounded-xl bg-white text-amber-950 text-xs font-black cursor-pointer">3 Buku</button>
-                  <input type="number" id="custom-book-count" min="1" max="20" value="1" oninput="App.handleCustomBookInput(this.value)" title="Jumlah buku lainnya"
-                         class="w-12 px-1.5 py-1.5 text-center text-xs font-black rounded-xl border-2 border-amber-300 bg-white text-amber-950 focus:border-amber-600 outline-none" />
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button type="button" onclick="App.ubahJumlahBuku(-1)" class="w-8 h-8 rounded-full bg-white border-2 border-amber-300 text-amber-800 font-black cursor-pointer">−</button>
+                  <input type="number" id="visitor-jumlah-buku" min="1" max="10" value="1" oninput="App.ubahJumlahBuku(0)"
+                         class="w-12 text-center text-sm font-black rounded-lg border-2 border-amber-300 py-1 outline-none" />
+                  <button type="button" onclick="App.ubahJumlahBuku(1)" class="w-8 h-8 rounded-full bg-white border-2 border-amber-300 text-amber-800 font-black cursor-pointer">+</button>
+                  <span id="jumlah-buku-poin" class="px-2 py-1 rounded-lg bg-amber-500 text-white text-xs font-black">= 3 Poin</span>
                 </div>
               </div>
             </div>
@@ -448,7 +565,7 @@
                   <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                   </svg>
-                  <span id="submit-btn-label">Simpan Absen &amp; Ambil Poin!</span>
+                  <span>Simpan Absen &amp; Ambil Poin!</span>
                 </button>
               </div>
             </div>
@@ -456,9 +573,10 @@
           </form>
         </div>
 
-        <!-- KOLOM KANAN: STATISTIK HARI INI, DAFTAR PENGUNJUNG & TOP 3 -->
+        <!-- KOLOM KANAN (6 KOLOM): STATISTIK HARI INI, DAFTAR PENGUNJUNG & TOP 3 -->
         <div class="lg:col-span-6 flex flex-col gap-3.5 min-h-0">
           
+          <!-- 3 Kartu KPI Ringkas -->
           <div class="grid grid-cols-3 gap-2.5 shrink-0">
             <div class="bg-white rounded-2xl px-3 py-2.5 shadow-sm border border-slate-200/80 flex items-center gap-2.5">
               <div class="w-10 h-10 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-center shrink-0">
@@ -491,11 +609,12 @@
             </div>
           </div>
 
+          <!-- Daftar Pengunjung Hari Ini -->
           <div class="bg-white rounded-3xl shadow-md border border-slate-200/80 p-4 flex-1 min-h-[220px] lg:min-h-0 flex flex-col">
             <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-100 shrink-0">
               <div class="flex items-center gap-2">
                 <h3 class="text-sm sm:text-base font-black text-slate-800">🕒 Daftar Pengunjung Hari Ini</h3>
-                <span id="today-list-badge" class="px-2 py-0.5 text-xs font-extrabold rounded-full bg-blue-100 text-blue-700">0 Siswa</span>
+                <span id="today-list-badge" class="px-2 py-0.5 text-xs font-extrabold rounded-full bg-blue-100 text-blue-700">0</span>
               </div>
               <button onclick="App.switchTab('tab-spreadsheet')" 
                       class="px-2.5 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-bold transition cursor-pointer">
@@ -524,6 +643,7 @@
             </div>
           </div>
 
+          <!-- Top 3 Bintang Literasi -->
           <div class="bg-gradient-to-r from-amber-50 via-yellow-50 to-orange-50 rounded-2xl p-3 shadow-sm border border-amber-200 shrink-0">
             <div class="flex items-center justify-between mb-2">
               <div class="flex items-center gap-1.5">
@@ -542,9 +662,12 @@
       </div>
     </section>
 
-    <!-- TAB 2: SPREADSHEET REKAP -->
+    <!-- ======================================================================
+         TAB 2: REKAP KUNJUNGAN BENTUK SPREADSHEET (BISA EDIT & HAPUS DARI MANA SAJA)
+         ====================================================================== -->
     <section id="tab-spreadsheet" class="tab-panel flex-1 min-h-0">
       <div class="bg-white rounded-3xl shadow-md border border-slate-200/80 p-4 sm:p-5 flex-1 min-h-0 flex flex-col">
+        
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-2.5 pb-3 border-b border-slate-200 shrink-0 no-print">
           <div class="flex items-center gap-2.5">
             <span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 text-xs font-black uppercase">Spreadsheet</span>
@@ -555,22 +678,45 @@
           </div>
 
           <div class="flex flex-wrap items-center gap-2">
-            <input type="text" id="filter-search" oninput="App.renderSpreadsheetTable()" placeholder="🔍 Cari nama / buku..."
+            <input type="text" 
+                   id="filter-search" 
+                   oninput="App.renderSpreadsheetTable()"
+                   placeholder="🔍 Cari nama / buku..."
                    class="px-3 py-1.5 text-xs sm:text-sm rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-blue-500 outline-none w-36 sm:w-44" />
-            <input type="date" id="filter-date" onchange="App.renderSpreadsheetTable()"
+
+            <input type="date" 
+                   id="filter-date" 
+                   onchange="App.renderSpreadsheetTable()"
+                   title="Filter Tanggal"
                    class="px-2.5 py-1.5 text-xs sm:text-sm rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-blue-500 outline-none text-slate-700" />
-            <select id="filter-class" onchange="App.renderSpreadsheetTable()"
+
+            <select id="filter-class" 
+                    onchange="App.renderSpreadsheetTable()"
                     class="px-2.5 py-1.5 text-xs sm:text-sm rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-blue-500 outline-none text-slate-700 max-w-[155px]">
               <option value="ALL">Semua Rombel</option>
             </select>
-            <select id="filter-purpose" onchange="App.renderSpreadsheetTable()"
+
+            <select id="filter-purpose" 
+                    onchange="App.renderSpreadsheetTable()"
                     class="px-2.5 py-1.5 text-xs sm:text-sm rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-blue-500 outline-none text-slate-700 max-w-[155px]">
               <option value="ALL">Semua Kegiatan</option>
             </select>
-            <button onclick="App.setFilterToday()" class="px-2.5 py-1.5 rounded-xl bg-blue-100 text-blue-800 hover:bg-blue-200 text-xs font-bold transition cursor-pointer">Hari Ini</button>
-            <button onclick="App.setFilterAllDates()" class="px-2.5 py-1.5 rounded-xl bg-slate-200 text-slate-700 hover:bg-slate-300 text-xs font-bold transition cursor-pointer">Semua</button>
-            <button onclick="App.exportToCSV()" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-2xs flex items-center gap-1.5 transition cursor-pointer"><span>📊 CSV</span></button>
-            <button onclick="App.printVisitorTable()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold shadow-2xs flex items-center gap-1.5 transition cursor-pointer"><span>🖨️ Cetak</span></button>
+
+            <button onclick="App.setFilterToday()" class="px-2.5 py-1.5 rounded-xl bg-blue-100 text-blue-800 hover:bg-blue-200 text-xs font-bold transition cursor-pointer">
+              Hari Ini
+            </button>
+            <button onclick="App.setFilterAllDates()" class="px-2.5 py-1.5 rounded-xl bg-slate-200 text-slate-700 hover:bg-slate-300 text-xs font-bold transition cursor-pointer">
+              Semua
+            </button>
+
+            <button onclick="App.exportToCSV()" 
+                    class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-2xs flex items-center gap-1.5 transition cursor-pointer">
+              <span>📊 CSV</span>
+            </button>
+            <button onclick="App.printVisitorTable()" 
+                    class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold shadow-2xs flex items-center gap-1.5 transition cursor-pointer">
+              <span>🖨️ Cetak</span>
+            </button>
           </div>
         </div>
 
@@ -578,8 +724,15 @@
           <table class="spreadsheet-table text-left text-xs sm:text-sm">
             <thead class="sticky top-0 z-10 shadow-2xs">
               <tr class="bg-slate-200 text-[10px] font-bold text-slate-500 text-center select-none no-print">
-                <th class="py-1 px-2 w-10">A</th><th class="py-1 px-3">B</th><th class="py-1 px-3">C</th><th class="py-1 px-3">D</th>
-                <th class="py-1 px-3">E</th><th class="py-1 px-3">F</th><th class="py-1 px-3">G</th><th class="py-1 px-3">H</th><th class="py-1 px-2 w-20">I</th>
+                <th class="py-1 px-2 w-10">A</th>
+                <th class="py-1 px-3">B</th>
+                <th class="py-1 px-3">C</th>
+                <th class="py-1 px-3">D</th>
+                <th class="py-1 px-3">E</th>
+                <th class="py-1 px-3">F</th>
+                <th class="py-1 px-3">G</th>
+                <th class="py-1 px-3">H</th>
+                <th class="py-1 px-2 w-20">I</th>
               </tr>
               <tr class="bg-slate-100 text-slate-800 font-extrabold uppercase text-xs tracking-wider">
                 <th class="py-2.5 px-2 text-center">No</th>
@@ -599,22 +752,30 @@
                 <td colspan="3" class="py-2.5 px-3 text-right uppercase text-xs text-slate-600">Rekap Total:</td>
                 <td colspan="3" id="sheet-total-visits" class="py-2.5 px-3 text-blue-700">0 Kunjungan</td>
                 <td id="sheet-total-points" class="py-2.5 px-3 text-center text-amber-800 bg-amber-100">⭐ 0 Poin</td>
-                <td colspan="2" class="py-2.5 px-3 text-xs font-medium text-slate-500">Klik ikon pensil untuk mengubah data</td>
+                <td colspan="2" class="py-2.5 px-3 text-xs font-medium text-slate-500">Klik ikon pensil untuk mengubah data dari perangkat mana saja</td>
               </tr>
             </tfoot>
           </table>
 
           <div id="spreadsheet-empty-state" class="hidden py-14 px-4 text-center">
-            <div class="w-14 h-14 mx-auto rounded-full bg-slate-100 text-slate-400 flex items-center justify-center text-2xl mb-2">📊</div>
+            <div class="w-14 h-14 mx-auto rounded-full bg-slate-100 text-slate-400 flex items-center justify-center text-2xl mb-2">
+              📊
+            </div>
             <h3 class="text-sm sm:text-base font-bold text-slate-700">Tidak Ada Baris Data yang Cocok</h3>
-            <p class="text-xs text-slate-500 max-w-md mx-auto mt-1">Ubah filter di atas atau klik tombol <strong>"Semua"</strong> untuk menampilkan seluruh riwayat kunjungan.</p>
+            <p class="text-xs text-slate-500 max-w-md mx-auto mt-1">
+              Ubah filter di atas atau klik tombol <strong>"Semua"</strong> untuk menampilkan seluruh riwayat kunjungan.
+            </p>
           </div>
         </div>
+
       </div>
     </section>
 
-    <!-- TAB 3: GRAFIK & POIN -->
+    <!-- ======================================================================
+         TAB 3: GRAFIK PERKEMBANGAN KUNJUNGAN & KLASEMEN POIN
+         ====================================================================== -->
     <section id="tab-stats" class="tab-panel flex-1 min-h-0 gap-3.5">
+      
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 shrink-0">
         <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200/80 flex items-center gap-3">
           <div class="w-11 h-11 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center text-xl shrink-0">📅</div>
@@ -624,6 +785,7 @@
             <p id="stat-today-pts" class="text-[11px] text-blue-600 font-bold">+0 Poin hari ini</p>
           </div>
         </div>
+
         <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200/80 flex items-center gap-3">
           <div class="w-11 h-11 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-xl shrink-0">📈</div>
           <div>
@@ -632,6 +794,7 @@
             <p id="stat-total-pts-all" class="text-[11px] text-emerald-600 font-bold">Total 0 Poin Literasi</p>
           </div>
         </div>
+
         <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200/80 flex items-center gap-3">
           <div class="w-11 h-11 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center text-xl shrink-0">🏫</div>
           <div class="min-w-0">
@@ -640,6 +803,7 @@
             <p id="stat-top-class-count" class="text-[11px] text-amber-700 font-bold truncate">0 kunjungan</p>
           </div>
         </div>
+
         <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200/80 flex items-center gap-3">
           <div class="w-11 h-11 rounded-xl bg-purple-100 text-purple-600 flex items-center justify-center text-xl shrink-0">👑</div>
           <div class="min-w-0">
@@ -654,8 +818,12 @@
         <div class="lg:col-span-8 flex flex-col gap-3.5 min-h-0">
           <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-200/80 flex-1 min-h-[190px] flex flex-col justify-between">
             <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-              <h3 class="text-sm sm:text-base font-black text-slate-800">📊 Perkembangan Kunjungan Perpustakaan (14 Hari Terakhir)</h3>
-              <div id="trend-hover-info" class="px-3 py-1 rounded-xl bg-blue-50 border border-blue-200 text-xs font-bold text-blue-800">Sentuh batang tanggal untuk detail</div>
+              <div>
+                <h3 class="text-sm sm:text-base font-black text-slate-800">📊 Perkembangan Kunjungan Perpustakaan (14 Hari Terakhir)</h3>
+              </div>
+              <div id="trend-hover-info" class="px-3 py-1 rounded-xl bg-blue-50 border border-blue-200 text-xs font-bold text-blue-800">
+                Sentuh batang tanggal untuk detail
+              </div>
             </div>
             <div id="chart-daily-trend" class="flex-1 min-h-0 w-full overflow-x-auto"></div>
           </div>
@@ -665,6 +833,7 @@
               <h3 class="text-xs sm:text-sm font-black text-slate-800 mb-2.5">🏫 Kunjungan per Tingkat Kelas</h3>
               <div id="chart-by-grade" class="space-y-2"></div>
             </div>
+
             <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-200/80">
               <h3 class="text-xs sm:text-sm font-black text-slate-800 mb-2.5">🎯 Sebaran Kegiatan &amp; Reward</h3>
               <div id="chart-by-purpose" class="space-y-2.5"></div>
@@ -680,104 +849,126 @@
               <p class="text-[11px] text-amber-800/85">Peringkat akumulasi poin reward tertinggi</p>
             </div>
           </div>
+          
           <div id="top-readers-list" class="mt-2.5 space-y-2 overflow-y-auto thin-scroll flex-1 pr-1"></div>
         </div>
       </div>
     </section>
 
-    <!-- TAB 4: CLOUD & PENGATURAN -->
+    <!-- ======================================================================
+         TAB 4: PENGATURAN SINKRONISASI CLOUD MULTI-DEVICE & EKSPOR
+         ====================================================================== -->
     <section id="tab-settings" class="tab-panel flex-1 min-h-0 justify-center">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 my-auto">
+        
+        <!-- Kartu Kiri (7 Kolom): Koneksi Firebase Cloud (Multi-Device Real-Time) -->
         <div class="lg:col-span-7 bg-white rounded-3xl p-5 sm:p-6 shadow-sm border-2 border-blue-100 flex flex-col justify-between">
           <div>
-            <div class="flex items-center gap-3 mb-3">
-              <div class="w-11 h-11 rounded-2xl bg-blue-100 text-blue-600 flex items-center justify-center text-2xl shrink-0">☁️</div>
-              <div>
-                <h3 class="text-base sm:text-lg font-black text-slate-800">Sinkronisasi Online Multi-Device (Google Sheets)</h3>
-                <p class="text-xs text-slate-500">Hubungkan ke Google Sheets agar data absen, poin peminjaman per buku, edit, dan hapus tersinkron di semua HP, Laptop, &amp; IFP.</p>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-2xl bg-blue-100 text-blue-600 flex items-center justify-center text-2xl shrink-0">
+                  ☁️
+                </div>
+                <div>
+                  <h3 class="text-base sm:text-lg font-black text-slate-800">Sinkronisasi Online Multi-Device (Firebase)</h3>
+                  <p class="text-xs text-slate-500">Hubungkan ke Firebase agar data bisa diakses, ditambah, diubah, dan dihapus dari HP, Laptop, maupun IFP secara bersamaan.</p>
+                </div>
               </div>
             </div>
 
+            <!-- Akun Admin (Google) & status Firebase -->
             <div class="mt-3 p-4 rounded-2xl bg-blue-50/70 border border-blue-200/80">
-              <label for="cloud-webapp-url" class="block text-xs font-extrabold text-blue-950 mb-1.5">
-                URL Web App Google Apps Script
-              </label>
-              <div class="flex flex-col sm:flex-row gap-2">
-                <input type="url" id="cloud-webapp-url" placeholder="https://script.google.com/macros/s/AKfycb.../exec"
-                       class="flex-1 px-3.5 py-2.5 text-xs sm:text-sm font-medium rounded-xl border-2 border-blue-200 bg-white focus:border-blue-600 outline-none" />
-                <button onclick="App.saveCloudUrl()" class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-black shadow-xs transition cursor-pointer shrink-0">
-                  🔗 Simpan &amp; Hubungkan
-                </button>
+              <div class="text-xs font-extrabold text-blue-950 mb-1.5">🔐 Akun Admin (Google)</div>
+              <div class="flex items-center justify-between gap-2">
+                <span id="admin-auth-status" class="text-xs text-blue-900 truncate"></span>
+                <button onclick="App.adminSignOut()" class="px-3 py-1.5 rounded-xl bg-slate-700 hover:bg-slate-800 text-white text-xs font-bold cursor-pointer shrink-0">Keluar</button>
               </div>
-              <div class="flex flex-wrap items-center justify-between gap-2 mt-2.5 text-[11px] text-blue-800">
-                <span id="cloud-connection-detail">Status: Belum terhubung ke Cloud.</span>
-                <button onclick="App.disconnectCloud()" id="btn-disconnect-cloud" class="hidden text-rose-600 font-bold underline cursor-pointer">Putuskan</button>
+              <ul id="admin-list" class="mt-2 space-y-1 text-xs max-h-24 overflow-y-auto thin-scroll"></ul>
+              <div class="flex gap-2 mt-2">
+                <input type="email" id="admin-new-email" placeholder="email.admin@gmail.com"
+                       class="flex-1 min-w-0 px-3 py-2 text-xs rounded-xl border-2 border-blue-200 bg-white focus:border-blue-600 outline-none" />
+                <button onclick="App.addAdminAccount()" class="px-3 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-black cursor-pointer shrink-0">+ Daftarkan</button>
               </div>
-            </div>
-
-            <div class="mt-3 p-3.5 rounded-2xl bg-emerald-50/80 border border-emerald-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-              <div>
-                <div class="text-xs font-extrabold text-emerald-950">📲 Bagikan Tautan Multi-Device</div>
-                <p class="text-[11px] text-emerald-800 mt-0.5">Salin tautan untuk dibuka di HP, Laptop, atau layar sentuh IFP sekolah.</p>
-              </div>
-              <button onclick="App.copyMagicShareLink()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shrink-0 cursor-pointer">
-                📋 Salin Tautan
-              </button>
+              <div id="cloud-connection-detail" class="mt-2 text-[11px] text-blue-800">Status: Firebase belum dikonfigurasi.</div>
             </div>
           </div>
 
+          <!-- Tombol Ekspor & Cetak -->
           <div class="grid grid-cols-2 gap-3 mt-4 pt-3.5 border-t border-slate-100">
-            <button onclick="App.exportToCSV()" class="py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-bold text-xs sm:text-sm transition flex items-center justify-center gap-2 cursor-pointer"><span>📊 Unduh CSV (Excel)</span></button>
-            <button onclick="App.printVisitorTable()" class="py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs sm:text-sm transition flex items-center justify-center gap-2 cursor-pointer"><span>🖨️ Cetak Laporan</span></button>
+            <button onclick="App.exportToCSV()" 
+                    class="py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-bold text-xs sm:text-sm transition flex items-center justify-center gap-2 cursor-pointer">
+              <span>📊 Unduh CSV (Excel)</span>
+            </button>
+            <button onclick="App.printVisitorTable()" 
+                    class="py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs sm:text-sm transition flex items-center justify-center gap-2 cursor-pointer">
+              <span>🖨️ Cetak Laporan</span>
+            </button>
           </div>
         </div>
 
+        <!-- Kartu Kanan (5 Kolom): Identitas Sekolah, Uji Suara & Data Demo -->
         <div class="lg:col-span-5 bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200/80 flex flex-col justify-between">
           <div>
             <div class="flex items-center gap-3 mb-3">
-              <div class="w-11 h-11 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center text-2xl shrink-0">🏫</div>
+              <div class="w-11 h-11 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center text-2xl shrink-0">
+                🏫
+              </div>
               <div>
                 <h3 class="text-base sm:text-lg font-black text-slate-800">Identitas Sekolah &amp; Alat Bantu</h3>
-                <p class="text-xs text-slate-500">Sesuaikan nama perpustakaan atau uji suara sapaan.</p>
+                <p class="text-xs text-slate-500">Sesuaikan nama sekolah, uji suara, atau isi data contoh.</p>
               </div>
             </div>
 
             <div class="mt-3">
-              <label for="settings-library-name" class="block text-xs font-bold text-slate-700 mb-1">Nama Perpustakaan / Sekolah</label>
+              <label for="settings-library-name" class="block text-xs font-bold text-slate-700 mb-1">
+                Nama Perpustakaan / Sekolah
+              </label>
               <div class="flex gap-2">
-                <input type="text" id="settings-library-name" class="flex-1 px-3.5 py-2 text-sm rounded-xl border border-slate-300 focus:border-blue-500 outline-none" />
-                <button onclick="App.saveLibraryNameFromSettings()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition cursor-pointer">Simpan</button>
+                <input type="text" id="settings-library-name" 
+                       class="flex-1 px-3.5 py-2 text-sm rounded-xl border border-slate-300 focus:border-blue-500 outline-none" />
+                <button onclick="App.saveLibraryNameFromSettings()" 
+                        class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition cursor-pointer">
+                  Simpan
+                </button>
               </div>
             </div>
 
             <div class="mt-3 p-3 rounded-2xl bg-slate-50 border border-slate-200/80 text-xs text-slate-600 space-y-1">
               <p>• Total rekaman aktif: <strong id="total-records-count" class="text-slate-900">0</strong> kunjungan</p>
               <p>• Total poin terkumpul: <strong id="total-points-all-count" class="text-amber-700">0 Poin</strong></p>
+              <p>• Sinkronisasi otomatis setiap <strong>15 detik</strong> saat mode Cloud aktif.</p>
             </div>
 
             <div class="mt-3">
-              <button onclick="SoundFX.testSound()" class="w-full py-2.5 px-4 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-bold transition flex items-center justify-center gap-2 cursor-pointer">
+              <button onclick="SoundFX.testSound()" 
+                      class="w-full py-2.5 px-4 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-bold transition flex items-center justify-center gap-2 cursor-pointer">
                 <span>🔔 Uji Coba Efek Suara &amp; Sapaan Absen</span>
               </button>
             </div>
           </div>
 
           <div class="grid grid-cols-2 gap-2.5 mt-4 pt-3.5 border-t border-slate-100">
-            <button onclick="App.seedDemoData()" class="py-2.5 px-3 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold text-xs transition flex items-center justify-center gap-1.5 cursor-pointer"><span>✨ Data Contoh</span></button>
-            <button onclick="App.confirmClearAllData()" class="py-2.5 px-3 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-xs transition flex items-center justify-center gap-1.5 cursor-pointer"><span>🗑️ Reset Semua</span></button>
+            <button onclick="App.seedDemoData()" 
+                    class="py-2.5 px-3 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold text-xs transition flex items-center justify-center gap-1.5 cursor-pointer">
+              <span>✨ Data Contoh</span>
+            </button>
+            <button onclick="App.confirmClearAllData()" 
+                    class="py-2.5 px-3 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-xs transition flex items-center justify-center gap-1.5 cursor-pointer">
+              <span>🗑️ Reset Semua</span>
+            </button>
           </div>
         </div>
+
       </div>
     </section>
 
-    <!-- COPYRIGHT PERPUSTAKAAN SD MUDA TUSIDA -->
-    <footer class="mt-1.5 pt-1 text-center text-[11px] font-semibold text-slate-500 shrink-0 select-none">
-      &copy; 2026 Perpustakaan SD Muda Tusida • Sistem Absensi &amp; Literasi Digital Siswa
-    </footer>
-
   </main>
 
-  <!-- MODAL EDIT DATA KUNJUNGAN -->
+  <footer id="app-footer" class="no-print shrink-0 py-2 px-3 text-center text-[11px] sm:text-xs font-semibold text-slate-500"></footer>
+
+  <!-- ========================================================================
+       MODAL EDIT DATA KUNJUNGAN (UNTUK MENGUBAH DATA DARI PERANGKAT MANA SAJA)
+       ======================================================================== -->
   <div id="edit-visit-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/55 backdrop-blur-xs p-4 no-print">
     <div class="bg-white rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl border border-slate-100">
       <div class="flex items-center justify-between mb-3 pb-2.5 border-b border-slate-100">
@@ -790,82 +981,169 @@
 
       <form id="edit-visit-form" onsubmit="App.handleEditVisitSubmit(event)" class="space-y-3">
         <input type="hidden" id="edit-visit-id" />
+        
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1">Nama Pengunjung</label>
-          <input type="text" id="edit-visit-name" required class="w-full px-3.5 py-2 text-sm font-bold rounded-xl border border-slate-300 focus:border-blue-500 outline-none" />
+          <input type="text" id="edit-visit-name" required
+                 class="w-full px-3.5 py-2 text-sm font-bold rounded-xl border border-slate-300 focus:border-blue-500 outline-none" />
         </div>
+
         <div class="grid grid-cols-2 gap-2.5">
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">Tanggal</label>
-            <input type="date" id="edit-visit-date" required class="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-300 focus:border-blue-500 outline-none" />
+            <input type="date" id="edit-visit-date" required
+                   class="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-300 focus:border-blue-500 outline-none" />
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">Rombel Kelas</label>
-            <select id="edit-visit-class" required class="w-full px-3 py-2 text-xs sm:text-sm font-bold rounded-xl border border-slate-300 focus:border-blue-500 outline-none bg-white"></select>
+            <select id="edit-visit-class" required
+                    class="w-full px-3 py-2 text-xs sm:text-sm font-bold rounded-xl border border-slate-300 focus:border-blue-500 outline-none bg-white">
+            </select>
           </div>
         </div>
-        <div class="grid grid-cols-12 gap-2.5">
-          <div class="col-span-8">
-            <label class="block text-xs font-bold text-slate-700 mb-1">Aktivitas / Tujuan</label>
-            <select id="edit-visit-purpose" required onchange="App.toggleEditBookCountField()" class="w-full px-3 py-2 text-xs sm:text-sm font-bold rounded-xl border border-slate-300 focus:border-blue-500 outline-none bg-white"></select>
-          </div>
-          <div class="col-span-4" id="edit-book-count-wrap">
-            <label class="block text-xs font-bold text-slate-700 mb-1">Jml Buku</label>
-            <input type="number" id="edit-visit-books" min="1" max="20" value="1" class="w-full px-3 py-2 text-xs sm:text-sm font-bold rounded-xl border border-slate-300 focus:border-blue-500 outline-none" />
-          </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Aktivitas / Tujuan (Otomatis Sesuaikan Poin)</label>
+          <select id="edit-visit-purpose" required
+                  class="w-full px-3 py-2 text-xs sm:text-sm font-bold rounded-xl border border-slate-300 focus:border-blue-500 outline-none bg-white">
+          </select>
         </div>
+
+        <div id="edit-visit-books-wrap" class="hidden">
+          <label class="block text-xs font-bold text-slate-700 mb-1">Jumlah Buku Dipinjam (3 poin per buku)</label>
+          <input type="number" id="edit-visit-books" min="1" max="10" value="1"
+                 class="w-full px-3.5 py-2 text-xs sm:text-sm rounded-xl border border-slate-300 focus:border-blue-500 outline-none" />
+        </div>
+
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1">Catatan / Judul Buku</label>
-          <input type="text" id="edit-visit-note" class="w-full px-3.5 py-2 text-xs sm:text-sm rounded-xl border border-slate-300 focus:border-blue-500 outline-none" />
+          <input type="text" id="edit-visit-note"
+                 class="w-full px-3.5 py-2 text-xs sm:text-sm rounded-xl border border-slate-300 focus:border-blue-500 outline-none" />
         </div>
+
         <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
-          <button type="button" onclick="App.closeEditModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold cursor-pointer">Batal</button>
-          <button type="submit" class="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-black shadow-sm cursor-pointer">💾 Simpan Perubahan</button>
+          <button type="button" onclick="App.closeEditModal()"
+                  class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold cursor-pointer">
+            Batal
+          </button>
+          <button type="submit"
+                  class="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-black shadow-sm cursor-pointer">
+            💾 Simpan Perubahan
+          </button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- MODAL KONFIRMASI -->
+  <!-- MODAL KONFIRMASI & EDIT NAMA SEKOLAH -->
   <div id="custom-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4 no-print">
     <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-100 transform transition-all">
       <div class="flex items-center gap-3 mb-3">
-        <div id="modal-icon" class="w-11 h-11 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center text-xl shrink-0">⚠️</div>
+        <div id="modal-icon" class="w-11 h-11 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center text-xl shrink-0">
+          ⚠️
+        </div>
         <h3 id="modal-title" class="text-lg font-bold text-slate-800">Konfirmasi</h3>
       </div>
       <p id="modal-message" class="text-sm text-slate-600 leading-relaxed mb-4">Apakah Anda yakin?</p>
+      
       <div id="modal-input-wrapper" class="hidden mb-4">
         <input type="text" id="modal-input" class="w-full px-4 py-2.5 text-sm font-medium rounded-xl border-2 border-blue-400 focus:outline-none" />
       </div>
+
       <div class="flex justify-end gap-2.5 mt-5">
-        <button id="modal-cancel-btn" onclick="App.closeModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition cursor-pointer">Batal</button>
-        <button id="modal-confirm-btn" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold shadow-sm transition cursor-pointer">Ya, Lanjutkan</button>
+        <button id="modal-cancel-btn" onclick="App.closeModal()" 
+                class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition cursor-pointer">
+          Batal
+        </button>
+        <button id="modal-confirm-btn" 
+                class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold shadow-sm transition cursor-pointer">
+          Ya, Lanjutkan
+        </button>
       </div>
     </div>
   </div>
 
+  <!-- Container Toast Notifikasi -->
   <div id="toast-container" class="no-print"></div>
 
+  <!-- ========================================================================
+       JAVASCRIPT MODULAR: KONFIGURASI, CLOUD SYNC MULTI-DEVICE & LOGIKA APP
+       ======================================================================== -->
   <script>
+    /**
+     * =========================================================================
+     * 1. OBJEK KONFIGURASI UTAMA
+     * =========================================================================
+     * Catatan: Jika Bapak/Ibu ingin menanamkan URL Web App Google Apps Script
+     * langsung di dalam file index.html agar semua perangkat otomatis terhubung
+     * tanpa perlu memasukkan URL lagi, isi properti `defaultCloudWebAppUrl` di bawah.
+     */
     const CONFIG = {
-      namaPerpustakaanDefault: "Perpustakaan SD Muda Tusida",
-      // Tempelkan URL Web App Google Apps Script Anda di antara tanda kutip di bawah ini:
-      defaultCloudWebAppUrl: "",
+      namaPerpustakaanDefault: "Perpustakaan Arunika SD Kreatif Muhammadiyah 2 Tulangan Sidoarjo",
+      // Konfigurasi Firebase: Firebase Console > Project settings > Your apps > Web app > SDK config
+      firebase: {
+        apiKey: "AIzaSyBzodHZnQWYc5s46mkF0ELaSk1Ea7Qg_Ns",
+        authDomain: "absen-perpus.firebaseapp.com",
+        projectId: "absen-perpus",
+        storageBucket: "absen-perpus.firebasestorage.app",
+        messagingSenderId: "774777784163",
+        appId: "1:774777784163:web:868afdab103b2cbbdbf556",
+        measurementId: "G-KBP6JHRKPJ"
+      },
+
+      // true = admin otomatis keluar saat membuka tab Absen. Disarankan true untuk kios yang dipakai siswa.
+      autoLogoutSaatBukaAbsen: false,
+      // Menit tanpa aktivitas sebelum sesi admin berakhir
+      batasIdleMenit: 10,
 
       storageKeyData: "perpustakaan_sd_visits_v4",
       storageKeyTitle: "perpustakaan_sd_title_v4",
       storageKeySound: "perpustakaan_sd_sound_v4",
       storageKeyCloudUrl: "perpustakaan_sd_cloud_url_v4",
+      storageKeyCloudToken: "perpustakaan_sd_cloud_token_v4",
+      storageKeyQueue: "perpustakaan_sd_queue_v4",
 
       rombelByGrade: [
-        { tingkat: "Kelas 1", labelPendek: "Kelas 1", rombels: ["Kelas 1 Apple", "Kelas 1 Grape", "Kelas 1 Strawberry", "Kelas 1 Orang"] },
-        { tingkat: "Kelas 2", labelPendek: "Kelas 2", rombels: ["Kelas 2 Orchid", "Kelas 2 Rose", "Kelas 2 Tulip", "Kelas 2 Sunflower"] },
-        { tingkat: "Kelas 3", labelPendek: "Kelas 3", rombels: ["Kelas 3 Bird", "Kelas 3 Bee", "Kelas 3 Jellyfish", "Kelas 3 Turtle"] },
-        { tingkat: "Kelas 4", labelPendek: "Kelas 4", rombels: ["Kelas 4 Biola", "Kelas 4 Angklung", "Kelas 4 Suling"] },
-        { tingkat: "Kelas 5", labelPendek: "Kelas 5", rombels: ["Kelas 5 Abu Bakar", "Kelas 5 Ustman Bin Affan", "Kelas 5 Umar Bin Khattab"] },
-        { tingkat: "Kelas 6", labelPendek: "Kelas 6", rombels: ["Kelas 6 Andromeda", "Kelas 6 Bima Sakti", "Kelas 6 Magellanic"] },
-        { tingkat: "Guru / Tamu", labelPendek: "Guru/Tamu", rombels: ["Guru / Staf", "Tamu"] }
+        {
+          tingkat: "Kelas 1",
+          labelPendek: "Kelas 1",
+          rombels: ["Kelas 1 Apple", "Kelas 1 Grape", "Kelas 1 Strawberry", "Kelas 1 Orange"]
+        },
+        {
+          tingkat: "Kelas 2",
+          labelPendek: "Kelas 2",
+          rombels: ["Kelas 2 Orchid", "Kelas 2 Rose", "Kelas 2 Tulip", "Kelas 2 Sunflower"]
+        },
+        {
+          tingkat: "Kelas 3",
+          labelPendek: "Kelas 3",
+          rombels: ["Kelas 3 Bird", "Kelas 3 Bee", "Kelas 3 Jellyfish", "Kelas 3 Turtle"]
+        },
+        {
+          tingkat: "Kelas 4",
+          labelPendek: "Kelas 4",
+          rombels: ["Kelas 4 Biola", "Kelas 4 Angklung", "Kelas 4 Suling"]
+        },
+        {
+          tingkat: "Kelas 5",
+          labelPendek: "Kelas 5",
+          rombels: ["Kelas 5 Abu Bakar", "Kelas 5 Utsman Bin Affan", "Kelas 5 Umar Bin Khattab"]
+        },
+        {
+          tingkat: "Kelas 6",
+          labelPendek: "Kelas 6",
+          rombels: ["Kelas 6 Andromeda", "Kelas 6 Bima Sakti", "Kelas 6 Magellanic"]
+        },
+        {
+          tingkat: "Guru / Tamu",
+          labelPendek: "Guru/Tamu",
+          rombels: ["Guru / Staf", "Tamu"]
+        }
       ],
+
+      // Peminjaman dihitung per buku (poin x jumlah buku), maksimal per sekali pinjam
+      maksBukuPerPinjam: 10,
+      namaCopyright: "Perpustakaan SD Muda Tusida",
 
       tujuanList: [
         {
@@ -873,7 +1151,6 @@
           label: "Bermain",
           deskripsi: "Permainan edukatif",
           poin: 1,
-          perBuku: false,
           ikon: "🧩",
           warnaBadge: "bg-sky-100 text-sky-800 border-sky-200",
           warnaPoin: "bg-sky-500 text-white"
@@ -883,7 +1160,6 @@
           label: "Berkunjung dan Membaca Buku",
           deskripsi: "Baca buku di tempat",
           poin: 2,
-          perBuku: false,
           ikon: "📖",
           warnaBadge: "bg-emerald-100 text-emerald-800 border-emerald-200",
           warnaPoin: "bg-emerald-600 text-white"
@@ -891,7 +1167,7 @@
         {
           id: "peminjaman",
           label: "Peminjaman Buku",
-          deskripsi: "3 Poin per buku dipinjam",
+          deskripsi: "Pinjam buku pulang (3 poin per buku)",
           poin: 3,
           perBuku: true,
           ikon: "🎒",
@@ -901,6 +1177,11 @@
       ]
     };
 
+    /**
+     * =========================================================================
+     * 2. MODUL SYNTHESIZER EFEK SUARA & SAPAAN OFFLINE
+     * =========================================================================
+     */
     const SoundFX = (() => {
       let enabled = true;
       let audioCtx = null;
@@ -909,7 +1190,9 @@
         try {
           const saved = localStorage.getItem(CONFIG.storageKeySound);
           if (saved !== null) enabled = saved === "true";
-        } catch (e) { enabled = true; }
+        } catch (e) {
+          enabled = true;
+        }
         updateToggleUI();
       }
 
@@ -918,28 +1201,41 @@
           const AudioContextClass = window.AudioContext || window.webkitAudioContext;
           if (AudioContextClass) audioCtx = new AudioContextClass();
         }
-        if (audioCtx && audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+        if (audioCtx && audioCtx.state === "suspended") {
+          audioCtx.resume().catch(() => {});
+        }
         return audioCtx;
       }
 
       function toggle() {
         enabled = !enabled;
-        try { localStorage.setItem(CONFIG.storageKeySound, String(enabled)); } catch (e) {}
+        try {
+          localStorage.setItem(CONFIG.storageKeySound, String(enabled));
+        } catch (e) {}
         updateToggleUI();
-        if (enabled) playClickChime(660);
-        else if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+        if (enabled) {
+          playClickChime(660);
+        } else if ('speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+        }
         return enabled;
       }
 
       function updateToggleUI() {
         const btn = document.getElementById("btn-sound-toggle");
         const label = document.getElementById("sound-label");
-        document.querySelectorAll(".sound-icon-sync").forEach(el => el.textContent = enabled ? "🔊" : "🔇");
+        document.querySelectorAll(".sound-icon-sync").forEach(el => {
+          el.textContent = enabled ? "🔊" : "🔇";
+        });
         if (!btn || !label) return;
-        btn.className = enabled
-          ? "flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-400/25 hover:bg-amber-400/35 border border-amber-300/50 text-amber-200 font-bold text-xs transition cursor-pointer"
-          : "flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-blue-200 font-bold text-xs transition cursor-pointer";
-        label.textContent = enabled ? "Suara" : "Senyap";
+
+        if (enabled) {
+          btn.className = "flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-400/25 hover:bg-amber-400/35 border border-amber-300/50 text-amber-200 font-bold text-xs transition cursor-pointer";
+          label.textContent = "Suara";
+        } else {
+          btn.className = "flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-blue-200 font-bold text-xs transition cursor-pointer";
+          label.textContent = "Senyap";
+        }
       }
 
       function playClickChime(freq = 587.33) {
@@ -995,151 +1291,199 @@
         try {
           window.speechSynthesis.cancel();
           const firstName = (studentName || "").split(" ")[0];
-          const utterance = new SpeechSynthesisUtterance(`Terima kasih ${firstName}, kamu mendapat ${points} poin!`);
+          const text = `Terima kasih ${firstName}, kamu mendapat ${points} poin!`;
+          const utterance = new SpeechSynthesisUtterance(text);
           utterance.lang = "id-ID";
           utterance.rate = 1.03;
           utterance.pitch = 1.15;
+
           const voices = window.speechSynthesis.getVoices();
           const idVoice = voices.find(v => v.lang && v.lang.toLowerCase().includes("id"));
           if (idVoice) utterance.voice = idVoice;
-          setTimeout(() => { if (enabled) window.speechSynthesis.speak(utterance); }, 340);
+
+          setTimeout(() => {
+            if (enabled) window.speechSynthesis.speak(utterance);
+          }, 340);
         } catch (err) {}
       }
 
       function testSound() {
-        if (!enabled) { enabled = true; updateToggleUI(); }
+        if (!enabled) {
+          enabled = true;
+          updateToggleUI();
+        }
         playSuccessFanfare(3);
-        speakReward("Bintang Literasi", 6);
+        speakReward("Bintang Literasi", 3);
       }
 
       return { init, toggle, playClickChime, playSuccessFanfare, speakReward, testSound };
     })();
 
+    /**
+     * =========================================================================
+     * 3. MODUL FIREBASE (FIRESTORE + LOGIN GOOGLE ADMIN)
+     * =========================================================================
+     * - Siswa (tanpa login): hanya boleh MENAMBAH absen (dibatasi aturan Firestore).
+     * - Admin (akun Google terdaftar di koleksi "admins"): baca, ubah, hapus semua data.
+     */
     const CloudSync = (() => {
-      let webAppUrl = "";
-      let isSyncing = false;
-      let autoSyncTimer = null;
+      let db = null, auth = null, admin = false, user = null;
+      let unsubVisits = null, handlers = {}, verifying = null, idleTimer = null;
+      const byId = (id) => document.getElementById(id);
 
-      function init() {
+      function isEnabled() { return Boolean(CONFIG.firebase && CONFIG.firebase.apiKey); }
+      // Tanpa konfigurasi Firebase (mode uji lokal) bagian admin terbuka
+      function isAdmin() { return !isEnabled() || admin; }
+      function adminEmail() { return user ? (user.email || "") : ""; }
+
+      function setStatus(state, detail = "") {
+        const ui = {
+          local: ["bg-amber-300", "Mode Lokal (isi konfigurasi Firebase)", "Status: Firebase belum dikonfigurasi, data hanya di browser ini."],
+          online: ["bg-emerald-400 animate-pulse", "Online • Firebase terhubung", "Status: Terhubung ke Firebase."],
+          error: ["bg-rose-400", "Gangguan Cloud", detail]
+        }[state];
+        const dot = byId("cloud-status-dot"), text = byId("cloud-status-text"), det = byId("cloud-connection-detail");
+        if (dot) dot.className = `w-2 h-2 rounded-full ${ui[0]}`;
+        if (text) text.textContent = ui[1];
+        if (det) det.textContent = ui[2];
+      }
+
+      function init(h) {
+        handlers = h || {};
+        if (!isEnabled() || typeof firebase === "undefined") { setStatus("local"); return; }
         try {
-          const params = new URLSearchParams(window.location.search);
-          const urlParam = params.get("cloud");
-          if (urlParam && urlParam.startsWith("https://script.google.com/")) {
-            webAppUrl = urlParam.trim();
-            localStorage.setItem(CONFIG.storageKeyCloudUrl, webAppUrl);
-          } else {
-            const saved = localStorage.getItem(CONFIG.storageKeyCloudUrl);
-            webAppUrl = (saved && saved.trim()) ? saved.trim() : (CONFIG.defaultCloudWebAppUrl || "");
-          }
+          firebase.initializeApp(CONFIG.firebase);
+          auth = firebase.auth();
+          db = firebase.firestore();
+          db.enablePersistence({ synchronizeTabs: true }).catch(() => {});
+          auth.setPersistence(firebase.auth.Auth.Persistence.SESSION).catch(() => {}); // login admin hilang saat tab ditutup
         } catch (e) {
-          webAppUrl = CONFIG.defaultCloudWebAppUrl || "";
-        }
-        updateStatusUI(isEnabled() ? "connecting" : "local");
-      }
-
-      function getUrl() { return webAppUrl; }
-      function isEnabled() { return Boolean(webAppUrl && webAppUrl.startsWith("https://")); }
-
-      function setUrl(newUrl) {
-        webAppUrl = (newUrl || "").trim();
-        try {
-          if (webAppUrl) localStorage.setItem(CONFIG.storageKeyCloudUrl, webAppUrl);
-          else localStorage.removeItem(CONFIG.storageKeyCloudUrl);
-        } catch (e) {}
-        updateStatusUI(isEnabled() ? "connecting" : "local");
-      }
-
-      function updateStatusUI(state, customDetail = "") {
-        const dotEl = document.getElementById("cloud-status-dot");
-        const textEl = document.getElementById("cloud-status-text");
-        const detailEl = document.getElementById("cloud-connection-detail");
-        const disconnectBtn = document.getElementById("btn-disconnect-cloud");
-        const inputEl = document.getElementById("cloud-webapp-url");
-
-        if (inputEl && document.activeElement !== inputEl) inputEl.value = webAppUrl;
-        if (disconnectBtn) disconnectBtn.classList.toggle("hidden", !webAppUrl);
-
-        if (!isEnabled() || state === "local") {
-          if (dotEl) dotEl.className = "w-2 h-2 rounded-full bg-amber-300";
-          if (textEl) textEl.textContent = "Mode Lokal (Klik Cloud & Atur untuk Multi-Device)";
-          if (detailEl) detailEl.textContent = "Status: Belum terhubung ke Cloud.";
+          setStatus("error", "Status: Konfigurasi Firebase tidak valid (" + e.message + ").");
           return;
         }
-
-        if (state === "syncing" || state === "connecting") {
-          if (dotEl) dotEl.className = "w-2 h-2 rounded-full bg-sky-300 animate-ping";
-          if (textEl) textEl.textContent = "Menyinkronkan Cloud...";
-        } else if (state === "online") {
-          const timeNow = new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }).replace(/\./g, ":");
-          if (dotEl) dotEl.className = "w-2 h-2 rounded-full bg-emerald-400 animate-pulse";
-          if (textEl) textEl.textContent = `Online Cloud Terhubung (${timeNow})`;
-          if (detailEl) detailEl.textContent = customDetail || `Status: Terhubung ke Google Sheets • Terakhir sinkron pukul ${timeNow} WIB.`;
-        } else if (state === "error") {
-          if (dotEl) dotEl.className = "w-2 h-2 rounded-full bg-rose-400";
-          if (textEl) textEl.textContent = "Gangguan Jaringan (Data Tersimpan Lokal)";
-        }
+        db.doc("settings/main").onSnapshot((s) => {
+          if (s.exists && s.data().libraryTitle && handlers.onTitle) handlers.onTitle(String(s.data().libraryTitle));
+        }, () => {});
+        auth.onAuthStateChanged((u) => verify(u));
+        ["pointerdown", "keydown"].forEach((ev) => document.addEventListener(ev, resetIdle, { passive: true }));
+        setStatus("online");
       }
 
-      async function pullAll() {
-        if (!webAppUrl || isSyncing) return null;
-        isSyncing = true;
-        updateStatusUI("syncing");
-        try {
-          const fetchUrl = `${webAppUrl}${webAppUrl.includes("?") ? "&" : "?"}action=getAll&t=${Date.now()}`;
-          const response = await fetch(fetchUrl, { method: "GET", redirect: "follow" });
-          const data = await response.json();
-          isSyncing = false;
-          if (data && data.status === "ok" && Array.isArray(data.visits)) {
-            updateStatusUI("online");
-            return data;
+      function verify(u) {
+        if (!verifying) verifying = handleUser(u).finally(() => { verifying = null; });
+        return verifying;
+      }
+
+      async function handleUser(u) {
+        if (unsubVisits) { unsubVisits(); unsubVisits = null; }
+        admin = false; user = null;
+        if (u && u.email) {
+          let errCode = "";
+          try {
+            const snap = await db.doc("admins/" + u.email.toLowerCase()).get();
+            if (snap.exists) { admin = true; user = u; }
+          } catch (e) { errCode = e.code || e.message || "error"; }
+          if (!admin) {
+            if (handlers.onDenied) handlers.onDenied(u.email, errCode);
+            await auth.signOut();
+            return;
           }
-          updateStatusUI("error");
-          return null;
-        } catch (err) {
-          isSyncing = false;
-          updateStatusUI("error");
-          return null;
+          unsubVisits = db.collection("visits").onSnapshot(
+            (snap) => { if (handlers.onVisits) handlers.onVisits(snap.docs.map((d) => d.data())); setStatus("online"); },
+            (err) => setStatus("error", "Status: Gagal membaca data (" + (err.code || err.message) + ").")
+          );
+          resetIdle();
         }
+        if (handlers.onAdminChange) handlers.onAdminChange(admin);
       }
 
-      async function pushAction(payload) {
-        if (!webAppUrl) return false;
-        updateStatusUI("syncing");
+      async function signIn() {
+        if (!auth) return false;
         try {
-          const response = await fetch(webAppUrl, {
-            method: "POST",
-            redirect: "follow",
-            headers: { "Content-Type": "text/plain;charset=utf-8" },
-            body: JSON.stringify(payload)
-          });
-          const resData = await response.json();
-          updateStatusUI(resData && resData.status === "ok" ? "online" : "error");
-          return Boolean(resData && resData.status === "ok");
-        } catch (err) {
-          updateStatusUI("error");
+          const provider = new firebase.auth.GoogleAuthProvider();
+          provider.setCustomParameters({ prompt: "select_account" });
+          await auth.signInWithPopup(provider);
+          await verify(auth.currentUser);
+          return admin;
+        } catch (e) {
+          if (e.code !== "auth/popup-closed-by-user" && e.code !== "auth/cancelled-popup-request") {
+            setStatus("error", "Status: Gagal masuk (" + (e.code || e.message) + "). Pastikan domain situs ini terdaftar di Firebase Authentication > Authorized domains.");
+          }
           return false;
         }
       }
 
-      function startAutoPolling(callback) {
-        if (autoSyncTimer) clearInterval(autoSyncTimer);
-        autoSyncTimer = setInterval(() => {
-          if (isEnabled() && !document.hidden) callback();
-        }, 15000);
+      function signOut() {
+        return (auth && auth.currentUser) ? auth.signOut().catch(() => {}) : Promise.resolve();
       }
 
-      return { init, getUrl, isEnabled, setUrl, updateStatusUI, pullAll, pushAction, startAutoPolling };
+      // Sesi admin otomatis berakhir setelah 10 menit tanpa aktivitas
+      function resetIdle() {
+        if (!admin) return;
+        clearTimeout(idleTimer);
+        idleTimer = setTimeout(signOut, (CONFIG.batasIdleMenit || 10) * 60 * 1000);
+      }
+
+      const clean = (r) => ({ id: r.id, tanggal: r.tanggal, waktu: r.waktu, nama: r.nama, kelas: r.kelas, tujuan: r.tujuan, poin: r.poin, catatan: r.catatan || "" });
+
+      async function runBatches(ops) {
+        for (let i = 0; i < ops.length; i += 400) {
+          const b = db.batch();
+          ops.slice(i, i + 400).forEach((fn) => fn(b));
+          await b.commit();
+        }
+      }
+
+      // Aksi: add (publik, hanya buat baru), bulkAdd/update/delete/clearAll/setTitle (admin)
+      async function pushAction(p) {
+        if (!db) return { ok: false };
+        const ts = () => firebase.firestore.FieldValue.serverTimestamp();
+        const col = db.collection("visits");
+        try {
+          switch (p.action) {
+            case "add": await col.doc(p.record.id).set({ ...clean(p.record), createdAt: ts() }); break;
+            case "bulkAdd": await runBatches((p.records || []).map((r) => (b) => b.set(col.doc(r.id), { ...clean(r), createdAt: ts() }))); break;
+            case "update": await col.doc(p.record.id).set(clean(p.record), { merge: true }); break;
+            case "delete": await col.doc(p.id).delete(); break;
+            case "clearAll": { const all = await col.get(); await runBatches(all.docs.map((d) => (b) => b.delete(d.ref))); break; }
+            case "setTitle": await db.doc("settings/main").set({ libraryTitle: p.title }, { merge: true }); break;
+          }
+          return { ok: true };
+        } catch (e) {
+          if (e.code === "permission-denied") return { ok: false, denied: true, duplicate: p.action === "add" };
+          setStatus("error", "Status: Gagal menyimpan ke Firebase (" + (e.code || e.message) + ").");
+          return { ok: false };
+        }
+      }
+
+      async function listAdmins() { const s = await db.collection("admins").get(); return s.docs.map((d) => d.id).sort(); }
+      function addAdmin(email) { return db.doc("admins/" + email).set({ addedBy: adminEmail(), addedAt: firebase.firestore.FieldValue.serverTimestamp() }); }
+      function removeAdmin(email) { return db.doc("admins/" + email).delete(); }
+
+      return { init, isEnabled, isAdmin, adminEmail, signIn, signOut, pushAction, listAdmins, addAdmin, removeAdmin };
     })();
 
+    /**
+     * =========================================================================
+     * 4. MODUL UTAMA APLIKASI
+     * =========================================================================
+     */
     const App = (() => {
       let visits = [];
       let libraryTitle = CONFIG.namaPerpustakaanDefault;
       let activeGrade = "Kelas 1";
-      let selectedBookCount = 1;
+      let deviceVisits = [];  // absen yang dibuat di perangkat ini (dipakai saat belum login admin)
+      let adminLive = false;  // true saat admin login dan data berasal dari Firebase
 
       function getGradeForRombel(rombelName) {
         const found = CONFIG.rombelByGrade.find(g => g.rombels.includes(rombelName));
         return found ? found.tingkat : "Kelas 1";
+      }
+
+      // ID deterministik: absen yang sama (tanggal+nama+kelas+kegiatan) otomatis ditolak aturan Firestore
+      function makeVisitId(tanggal, nama, kelas, tujuan) {
+        const slug = (t) => String(t).toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+        return `${tanggal}_${slug(nama)}_${slug(kelas)}_${slug(tujuan)}`.substring(0, 200);
       }
 
       function getTodayISO() {
@@ -1153,63 +1497,78 @@
         return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
       }
 
-      function normalizeCloudDate(rawDate) {
-        if (!rawDate) return getTodayISO();
-        const str = String(rawDate).trim();
-        if (/^\d{4}-\d{2}-\d{2}$/.test(str)) return str;
-        const parsed = new Date(str);
-        if (!isNaN(parsed.getTime())) {
-          return `${parsed.getFullYear()}-${String(parsed.getMonth() + 1).padStart(2, '0')}-${String(parsed.getDate()).padStart(2, '0')}`;
-        }
-        return str.substring(0, 10);
-      }
-
-      function normalizeCloudTime(rawTime) {
-        if (!rawTime) return "08:00";
-        const str = String(rawTime).trim();
-        if (/^\d{1,2}[:.]\d{2}/.test(str)) return str.replace(/\./g, ':').substring(0, 5);
-        const parsed = new Date(str);
-        if (!isNaN(parsed.getTime())) {
-          return `${String(parsed.getHours()).padStart(2, '0')}:${String(parsed.getMinutes()).padStart(2, '0')}`;
-        }
-        return str;
-      }
-
       function formatDateID(isoDateStr) {
         if (!isoDateStr) return "-";
         const [y, m, d] = isoDateStr.split('-').map(Number);
-        return new Date(y, m - 1, d).toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+        return new Date(y, m - 1, d).toLocaleDateString('id-ID', {
+          weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
+        });
       }
 
       function formatShortDateID(isoDateStr) {
         if (!isoDateStr) return "-";
         const [y, m, d] = isoDateStr.split('-').map(Number);
-        return new Date(y, m - 1, d).toLocaleDateString('id-ID', { day: '2-digit', month: 'short' });
+        return new Date(y, m - 1, d).toLocaleDateString('id-ID', {
+          day: '2-digit', month: 'short'
+        });
       }
 
       function escapeHTML(str) {
         if (!str) return "";
-        return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#039;");
       }
 
-      function calculatePoints(purposeLabel, bookCount = 1, storedPoints = null) {
-        if (typeof storedPoints === "number" && !isNaN(storedPoints) && storedPoints > 0) return storedPoints;
-        const parsedStored = Number(storedPoints);
-        if (!isNaN(parsedStored) && storedPoints !== "" && storedPoints !== null && storedPoints !== undefined && parsedStored > 0) return parsedStored;
-
+      function getPointsForPurpose(purposeLabel, storedPoints) {
+        if (typeof storedPoints === "number" && !isNaN(storedPoints)) return storedPoints;
+        const parsed = Number(storedPoints);
+        if (!isNaN(parsed) && storedPoints !== "" && storedPoints !== null && storedPoints !== undefined) return parsed;
         const found = CONFIG.tujuanList.find(t => t.label.toLowerCase() === (purposeLabel || "").toLowerCase());
-        if (!found) return 1;
-        if (found.perBuku) {
-          const validBooks = Math.max(1, parseInt(bookCount, 10) || 1);
-          return found.poin * validBooks;
-        }
-        return found.poin;
+        return found ? found.poin : 1;
       }
 
+      // Peminjaman: poin = poin per buku x jumlah buku
+      function hitungPoin(label, jumlahBuku) {
+        const t = CONFIG.tujuanList.find(x => x.label === label);
+        if (!t) return 1;
+        if (!t.perBuku) return t.poin;
+        const n = Math.min(Math.max(1, parseInt(jumlahBuku, 10) || 1), CONFIG.maksBukuPerPinjam);
+        return t.poin * n;
+      }
+
+      function jumlahBukuDari(label, poin) {
+        const t = CONFIG.tujuanList.find(x => x.label === label);
+        if (!t || !t.perBuku) return 0;
+        return Math.max(1, Math.round((Number(poin) || t.poin) / t.poin));
+      }
+
+      function labelTujuan(item) {
+        const n = jumlahBukuDari(item.tujuan, getPointsForPurpose(item.tujuan, item.poin));
+        return n ? `${item.tujuan} (${n} buku)` : item.tujuan;
+      }
+
+      function ubahJumlahBuku(delta) {
+        const el = document.getElementById('visitor-jumlah-buku');
+        if (!el) return;
+        const n = Math.min(Math.max(1, (parseInt(el.value, 10) || 1) + delta), CONFIG.maksBukuPerPinjam);
+        el.value = n;
+        const t = CONFIG.tujuanList.find(x => x.perBuku);
+        const lbl = document.getElementById('jumlah-buku-poin');
+        if (lbl && t) lbl.textContent = `= ${hitungPoin(t.label, n)} Poin`;
+      }
+
+      // -----------------------------------------------------------------------
+      // INISIALISASI
+      // -----------------------------------------------------------------------
       async function init() {
         SoundFX.init();
-        CloudSync.init();
         loadFromLocalStorage();
+        const footerEl = document.getElementById("app-footer");
+        if (footerEl) footerEl.textContent = `© ${new Date().getFullYear()} ${CONFIG.namaCopyright}. All rights reserved.`;
         renderLibraryTitle();
         renderFormOptions();
         populateFilters();
@@ -1219,10 +1578,14 @@
         startLiveClock();
         refreshAllViews();
 
-        if (CloudSync.isEnabled()) {
-          await syncNow(false);
-        }
-        CloudSync.startAutoPolling(() => syncNow(false));
+        CloudSync.init({
+          onTitle: applyCloudTitle,
+          onVisits: applyCloudVisits,
+          onAdminChange,
+          onDenied: (email, err) => showToast(err
+            ? `Gagal memeriksa akun ${email} (${err}). Periksa internet dan aturan Firestore, lalu coba lagi.`
+            : `Akun ${email} belum terdaftar sebagai admin.`, "error")
+        });
       }
 
       function loadFromLocalStorage() {
@@ -1233,100 +1596,136 @@
             if (Array.isArray(parsed)) {
               visits = parsed.map(item => ({
                 ...item,
-                tanggal: normalizeCloudDate(item.tanggal),
-                waktu: normalizeCloudTime(item.waktu),
-                poin: calculatePoints(item.tujuan, item.jumlahBuku || 1, item.poin)
-              }));
+                poin: getPointsForPurpose(item.tujuan, item.poin)
+              })).filter(v => v.tanggal >= getPastDateISO(14));
+              deviceVisits = visits;
             }
           }
           const savedTitle = localStorage.getItem(CONFIG.storageKeyTitle);
-          if (savedTitle && savedTitle.trim() !== "") libraryTitle = savedTitle.trim();
+          if (savedTitle && savedTitle.trim() !== "") {
+            libraryTitle = savedTitle.trim();
+          }
         } catch (err) {}
       }
 
       function saveVisitsToLocalStorage() {
-        try { localStorage.setItem(CONFIG.storageKeyData, JSON.stringify(visits)); } catch (err) {}
+        if (adminLive) return; // data cloud tidak disimpan di browser
+        try {
+          localStorage.setItem(CONFIG.storageKeyData, JSON.stringify(visits));
+        } catch (err) {}
       }
 
+      // -----------------------------------------------------------------------
+      // SINKRONISASI CLOUD (TARIK & PERBARUI DATA DI SEMUA PERANGKAT)
+      // -----------------------------------------------------------------------
       async function syncNow(manualTrigger = false) {
+        if (!manualTrigger) return;
         if (!CloudSync.isEnabled()) {
-          if (manualTrigger) {
-            switchTab('tab-settings');
-            showToast("Tempelkan URL Web App Google Sheets terlebih dahulu untuk sinkronisasi online.", "info");
-          }
+          showToast("Firebase belum dikonfigurasi. Isi CONFIG.firebase di index.html.", "warning");
           return;
         }
-        const spinEl = document.getElementById("sync-spinner-icon");
-        if (spinEl) spinEl.classList.add("animate-spin");
-        const cloudData = await CloudSync.pullAll();
-        if (spinEl) spinEl.classList.remove("animate-spin");
+        showToast(CloudSync.isAdmin()
+          ? "Data tersinkron otomatis secara realtime."
+          : "Masuk sebagai admin untuk melihat seluruh data. Absen baru tetap terkirim otomatis.", "info");
+      }
 
-        if (cloudData && Array.isArray(cloudData.visits)) {
-          visits = cloudData.visits.map(item => ({
-            id: String(item.id || ""),
-            tanggal: normalizeCloudDate(item.tanggal),
-            waktu: normalizeCloudTime(item.waktu),
-            nama: String(item.nama || ""),
-            kelas: String(item.kelas || ""),
-            tujuan: String(item.tujuan || "Bermain"),
-            poin: calculatePoints(item.tujuan, 1, item.poin),
-            catatan: String(item.catatan || "")
-          }));
-          if (cloudData.libraryTitle && cloudData.libraryTitle.trim() !== "") {
-            libraryTitle = cloudData.libraryTitle.trim();
-            localStorage.setItem(CONFIG.storageKeyTitle, libraryTitle);
-            renderLibraryTitle();
-          }
-          saveVisitsToLocalStorage();
+      function applyCloudTitle(t) {
+        libraryTitle = t;
+        try { localStorage.setItem(CONFIG.storageKeyTitle, t); } catch (e) {}
+        renderLibraryTitle();
+      }
+
+      function applyCloudVisits(list) {
+        visits = list.map((item) => ({
+          id: String(item.id || ""),
+          tanggal: String(item.tanggal || getTodayISO()).substring(0, 10),
+          waktu: String(item.waktu || "08:00"),
+          nama: String(item.nama || ""),
+          kelas: String(item.kelas || ""),
+          tujuan: String(item.tujuan || "Bermain"),
+          poin: getPointsForPurpose(item.tujuan, item.poin),
+          catatan: String(item.catatan || "")
+        })).sort((a, b) => (b.tanggal + b.waktu).localeCompare(a.tanggal + a.waktu));
+        updateStudentDatalist();
+        refreshAllViews();
+      }
+
+      function onAdminChange(isAdminNow) {
+        adminLive = isAdminNow;
+        if (!isAdminNow) {
+          visits = deviceVisits;
           updateStudentDatalist();
           refreshAllViews();
-          if (manualTrigger) showToast("Data berhasil disinkronkan dari Cloud!", "success");
+          const adminTabActive = ['tab-spreadsheet', 'tab-stats', 'tab-settings']
+            .some((id) => document.getElementById(id)?.classList.contains('active'));
+          if (adminTabActive) {
+            doSwitchTab('tab-checkin');
+            showToast("Sesi admin berakhir. Masuk lagi untuk membuka data.", "info");
+          }
         }
+        renderAdminPanel();
       }
 
-      async function saveCloudUrl() {
-        const inputEl = document.getElementById("cloud-webapp-url");
-        if (!inputEl) return;
-        const url = inputEl.value.trim();
-        if (!url.startsWith("https://script.google.com/")) {
-          showToast("URL tidak valid. Pastikan diawali dengan https://script.google.com/...", "warning");
-          return;
-        }
-        CloudSync.setUrl(url);
-        showToast("Menghubungkan ke Google Sheets...", "info");
-        await syncNow(true);
+      async function renderAdminPanel() {
+        const st = document.getElementById('admin-auth-status');
+        const list = document.getElementById('admin-list');
+        if (!st) return;
+        if (!CloudSync.isEnabled()) { st.textContent = "Firebase belum dikonfigurasi."; if (list) list.innerHTML = ""; return; }
+        if (!CloudSync.isAdmin()) { st.textContent = "Belum masuk."; if (list) list.innerHTML = ""; return; }
+        st.textContent = `Masuk sebagai ${CloudSync.adminEmail()}`;
+        try {
+          const emails = await CloudSync.listAdmins();
+          list.innerHTML = emails.map((e) => `
+            <li class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-white border border-blue-100">
+              <span class="truncate font-semibold text-slate-700">${escapeHTML(e)}</span>
+              ${e === CloudSync.adminEmail().toLowerCase() ? '<span class="text-[10px] text-slate-400">Anda</span>' :
+                `<button data-email="${escapeHTML(e)}" onclick="App.removeAdminAccount(this.dataset.email)" class="text-rose-600 font-bold cursor-pointer">Hapus</button>`}
+            </li>`).join("");
+        } catch (e) {}
       }
 
-      function disconnectCloud() {
+      async function addAdminAccount() {
+        const el = document.getElementById('admin-new-email');
+        const email = (el?.value || "").trim().toLowerCase();
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showToast("Format email tidak valid.", "warning"); return; }
+        try {
+          await CloudSync.addAdmin(email);
+          el.value = "";
+          showToast(`${email} didaftarkan sebagai admin.`, "success");
+          renderAdminPanel();
+        } catch (e) { showToast("Gagal mendaftarkan admin.", "error"); }
+      }
+
+      function removeAdminAccount(email) {
         openModal({
-          title: "Putuskan Koneksi Cloud?",
-          message: "Perangkat ini akan kembali ke mode penyimpanan lokal.",
-          icon: "🔌",
-          confirmText: "Ya, Putuskan",
+          title: "Cabut Akses Admin?",
+          message: `Akun ${email} tidak akan bisa membuka data lagi.`,
+          icon: "🔐",
+          confirmText: "Ya, Cabut",
           confirmColor: "bg-rose-600 hover:bg-rose-700",
-          onConfirm: () => {
-            CloudSync.setUrl("");
-            showToast("Koneksi Cloud diputuskan.", "info");
+          onConfirm: async () => {
+            try { await CloudSync.removeAdmin(email); renderAdminPanel(); } catch (e) { showToast("Gagal mencabut akses.", "error"); }
           }
         });
       }
 
-      function copyMagicShareLink() {
-        const baseUrl = window.location.href.split("?")[0];
-        const cloudUrl = CloudSync.getUrl();
-        const shareLink = cloudUrl ? `${baseUrl}?cloud=${encodeURIComponent(cloudUrl)}` : baseUrl;
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(shareLink).then(() => {
-            showToast("Tautan Multi-Device disalin!", "success");
-          });
-        }
+      function adminSignOut() {
+        CloudSync.signOut();
       }
 
+      // -----------------------------------------------------------------------
+      // JAM REAL-TIME & IDENTITAS PERPUSTAKAAN
+      // -----------------------------------------------------------------------
       function startLiveClock() {
         const updateClock = () => {
           const now = new Date();
-          const dateStr = now.toLocaleDateString('id-ID', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
-          const timeStr = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' }).replace(/\./g, ':');
+          const dateStr = now.toLocaleDateString('id-ID', {
+            weekday: 'short', day: 'numeric', month: 'short', year: 'numeric'
+          });
+          const timeStr = now.toLocaleTimeString('id-ID', {
+            hour: '2-digit', minute: '2-digit', second: '2-digit'
+          }).replace(/\./g, ':');
+
           const dateEl = document.getElementById('live-date');
           const clockEl = document.getElementById('live-clock');
           if (dateEl) dateEl.textContent = dateStr;
@@ -1340,6 +1739,7 @@
         const headerEl = document.getElementById('library-name-display');
         const settingsInput = document.getElementById('settings-library-name');
         const printTitle = document.getElementById('print-library-title');
+
         if (headerEl) headerEl.textContent = libraryTitle;
         if (settingsInput) settingsInput.value = libraryTitle;
         if (printTitle) printTitle.textContent = `REKAP KUNJUNGAN & POIN LITERASI - ${libraryTitle.toUpperCase()}`;
@@ -1347,9 +1747,10 @@
       }
 
       function editLibraryName() {
+        if (!CloudSync.isAdmin()) { requireAdmin(editLibraryName); return; }
         openModal({
           title: "Ubah Nama Perpustakaan / Sekolah",
-          message: "Ketik nama perpustakaan atau nama SD Anda.",
+          message: "Ketik nama perpustakaan atau nama SD Anda. Jika terhubung ke Cloud, nama ini ikut berubah di semua perangkat.",
           icon: "🏫",
           showInput: true,
           defaultValue: libraryTitle,
@@ -1359,8 +1760,12 @@
               libraryTitle = newVal.trim();
               localStorage.setItem(CONFIG.storageKeyTitle, libraryTitle);
               renderLibraryTitle();
-              if (CloudSync.isEnabled()) await CloudSync.pushAction({ action: "setTitle", title: libraryTitle });
-              showToast("Nama perpustakaan diperbarui!", "success");
+              if (CloudSync.isEnabled()) {
+                await CloudSync.pushAction({ action: "setTitle", title: libraryTitle });
+              }
+              showToast("Nama perpustakaan berhasil diperbarui!", "success");
+            } else {
+              showToast("Nama perpustakaan minimal 3 karakter.", "warning");
             }
           }
         });
@@ -1370,12 +1775,17 @@
         const inputEl = document.getElementById('settings-library-name');
         if (!inputEl) return;
         const val = inputEl.value.trim();
-        if (val.length < 3) return;
+        if (val.length < 3) {
+          showToast("Nama perpustakaan minimal 3 karakter.", "warning");
+          return;
+        }
         libraryTitle = val;
         localStorage.setItem(CONFIG.storageKeyTitle, libraryTitle);
         renderLibraryTitle();
-        if (CloudSync.isEnabled()) await CloudSync.pushAction({ action: "setTitle", title: libraryTitle });
-        showToast("Nama perpustakaan disimpan!", "success");
+        if (CloudSync.isEnabled()) {
+          await CloudSync.pushAction({ action: "setTitle", title: libraryTitle });
+        }
+        showToast("Nama perpustakaan berhasil disimpan!", "success");
       }
 
       function toggleSound() {
@@ -1383,13 +1793,38 @@
         showToast(isNowOn ? "Efek suara & sapaan absen aktif." : "Mode senyap aktif.", "info");
       }
 
+      // Bagian admin hanya untuk akun Google yang terdaftar di koleksi "admins" Firestore
+      function requireAdmin(onOk) {
+        if (CloudSync.isAdmin()) { onOk(); return; }
+        openModal({
+          title: "Khusus Pustakawan / Admin",
+          message: "Masuk dengan akun Google yang sudah didaftarkan sebagai admin untuk membuka bagian ini.",
+          icon: "🔒",
+          confirmText: "Masuk dengan Google",
+          onConfirm: async () => {
+            const ok = await CloudSync.signIn();
+            if (ok && CloudSync.isAdmin()) onOk();
+          }
+        });
+      }
+
       function switchTab(tabId) {
+        if (tabId === 'tab-spreadsheet' || tabId === 'tab-stats' || tabId === 'tab-settings') {
+          requireAdmin(() => doSwitchTab(tabId));
+          return;
+        }
+        if (tabId === 'tab-checkin' && CONFIG.autoLogoutSaatBukaAbsen) CloudSync.signOut();
+        doSwitchTab(tabId);
+      }
+
+      function doSwitchTab(tabId) {
         SoundFX.playClickChime(520);
         document.querySelectorAll('.tab-panel').forEach(panel => panel.classList.remove('active'));
         document.querySelectorAll('.tab-btn').forEach(btn => {
           btn.classList.remove('bg-white', 'text-emerald-700', 'text-blue-700', 'shadow-sm');
           btn.classList.add('bg-white/10', 'text-white');
         });
+
         const targetPanel = document.getElementById(tabId);
         const targetBtn = document.getElementById(`btn-${tabId}`);
         if (targetPanel) targetPanel.classList.add('active');
@@ -1397,10 +1832,15 @@
           targetBtn.classList.remove('bg-white/10', 'text-white');
           targetBtn.classList.add('bg-white', 'text-emerald-700', 'shadow-sm');
         }
+
         if (tabId === 'tab-stats') renderStatistics();
         else if (tabId === 'tab-spreadsheet') renderSpreadsheetTable();
+        else if (tabId === 'tab-settings') renderAdminPanel();
       }
 
+      // -----------------------------------------------------------------------
+      // RENDER FORM 2-LANGKAH & KEGIATAN BERHADIAH POIN
+      // -----------------------------------------------------------------------
       function renderFormOptions() {
         renderGradeSelector();
         renderRombelButtonsForGrade(activeGrade);
@@ -1410,10 +1850,13 @@
       function renderGradeSelector() {
         const gradeGrid = document.getElementById('grade-selector-grid');
         if (!gradeGrid) return;
+
         gradeGrid.innerHTML = CONFIG.rombelByGrade.map(group => {
           const isSelected = group.tingkat === activeGrade;
           return `
-            <button type="button" data-grade="${escapeHTML(group.tingkat)}" onclick="App.selectGrade('${escapeHTML(group.tingkat)}')"
+            <button type="button"
+                    data-grade="${escapeHTML(group.tingkat)}"
+                    onclick="App.selectGrade('${escapeHTML(group.tingkat)}')"
                     class="grade-pill ${isSelected ? 'selected' : 'bg-white text-slate-700'} py-2 px-1.5 rounded-xl text-xs font-extrabold text-center cursor-pointer truncate">
               ${escapeHTML(group.labelPendek)}
             </button>
@@ -1424,16 +1867,25 @@
       function renderRombelButtonsForGrade(gradeName) {
         const rombelGrid = document.getElementById('rombel-selector-grid');
         if (!rombelGrid) return;
+
         const group = CONFIG.rombelByGrade.find(g => g.tingkat === gradeName) || CONFIG.rombelByGrade[0];
         const currentSelectedClass = document.getElementById('selected-class')?.value || "";
-        const colClass = group.rombels.length === 4 ? "grid-cols-2 sm:grid-cols-4" : group.rombels.length === 3 ? "grid-cols-1 sm:grid-cols-3" : "grid-cols-2";
+
+        const colClass = group.rombels.length === 4
+          ? "grid-cols-2 sm:grid-cols-4"
+          : group.rombels.length === 3
+            ? "grid-cols-1 sm:grid-cols-3"
+            : "grid-cols-2";
+
         rombelGrid.className = `grid ${colClass} gap-1.5`;
 
         rombelGrid.innerHTML = group.rombels.map(rombel => {
           const isSelected = rombel === currentSelectedClass;
           const shortLabel = rombel.replace(/^Kelas \d+\s+/i, "");
           return `
-            <button type="button" data-rombel="${escapeHTML(rombel)}" onclick="App.selectRombel('${escapeHTML(rombel)}')"
+            <button type="button"
+                    data-rombel="${escapeHTML(rombel)}"
+                    onclick="App.selectRombel('${escapeHTML(rombel)}')"
                     class="rombel-pill ${isSelected ? 'selected' : 'bg-white text-slate-800'} py-2 px-2.5 rounded-xl text-xs sm:text-sm font-extrabold text-center cursor-pointer truncate"
                     title="${escapeHTML(rombel)}">
               ${escapeHTML(shortLabel)}
@@ -1458,6 +1910,7 @@
           indicator.textContent = `✓ ${rombelName}`;
           indicator.className = "text-[11px] font-extrabold px-2.5 py-0.5 rounded-md bg-emerald-100 text-emerald-800 border border-emerald-200";
         }
+
         document.querySelectorAll('.rombel-pill').forEach(btn => {
           btn.classList.toggle('selected', btn.getAttribute('data-rombel') === rombelName);
         });
@@ -1466,20 +1919,28 @@
       function renderPurposeCards() {
         const purposeGrid = document.getElementById('purpose-selector-grid');
         if (!purposeGrid) return;
+
         purposeGrid.innerHTML = CONFIG.tujuanList.map(tujuan => `
-          <div data-purpose="${escapeHTML(tujuan.label)}" onclick="App.selectPurpose('${escapeHTML(tujuan.label)}')"
+          <div data-purpose="${escapeHTML(tujuan.label)}"
+               onclick="App.selectPurpose('${escapeHTML(tujuan.label)}')"
                class="purpose-card relative p-2.5 sm:p-3 rounded-2xl bg-white cursor-pointer flex flex-col justify-between gap-1.5">
             <div class="flex items-center justify-between gap-1.5">
               <span class="text-2xl">${tujuan.ikon}</span>
               <span class="px-2 py-0.5 rounded-lg text-[11px] font-black shadow-2xs ${tujuan.warnaPoin}">
-                +${tujuan.poin} Poin${tujuan.perBuku ? '/Buku' : ''}
+                +${tujuan.poin} Poin${tujuan.perBuku ? " / buku" : ""}
               </span>
             </div>
             <div>
-              <div class="text-xs sm:text-[13px] font-extrabold text-slate-800 leading-snug">${escapeHTML(tujuan.label)}</div>
-              <div class="text-[10px] text-slate-500 mt-0.5">${escapeHTML(tujuan.deskripsi)}</div>
+              <div class="text-xs sm:text-[13px] font-extrabold text-slate-800 leading-snug">
+                ${escapeHTML(tujuan.label)}
+              </div>
+              <div class="text-[10px] text-slate-500 mt-0.5">
+                ${escapeHTML(tujuan.deskripsi)}
+              </div>
             </div>
-            <span class="purpose-check opacity-0 scale-75 transition-all absolute bottom-2 right-2 w-5 h-5 rounded-full bg-blue-600 text-white text-[10px] flex items-center justify-center font-black">✓</span>
+            <span class="purpose-check opacity-0 scale-75 transition-all absolute bottom-2 right-2 w-5 h-5 rounded-full bg-blue-600 text-white text-[10px] flex items-center justify-center font-black">
+              ✓
+            </span>
           </div>
         `).join('');
       }
@@ -1494,55 +1955,22 @@
           card.classList.toggle('selected', card.getAttribute('data-purpose') === purposeLabel);
         });
 
-        const bookPanel = document.getElementById('book-count-panel');
-        if (bookPanel) {
-          if (tujuanObj && tujuanObj.perBuku) {
-            bookPanel.classList.remove('hidden');
-            selectBookCount(selectedBookCount || 1, true);
-          } else {
-            bookPanel.classList.add('hidden');
-            updateSubmitButtonLabel(tujuanObj ? tujuanObj.poin : null);
-          }
+        const wrapBuku = document.getElementById('jumlah-buku-wrap');
+        if (wrapBuku) {
+          wrapBuku.classList.toggle('hidden', !(tujuanObj && tujuanObj.perBuku));
+          const jb = document.getElementById('visitor-jumlah-buku');
+          if (jb) jb.value = 1;
+          ubahJumlahBuku(0);
         }
-      }
-
-      function selectBookCount(count, silent = false) {
-        if (!silent) SoundFX.playClickChime(680 + count * 40);
-        selectedBookCount = Math.max(1, parseInt(count, 10) || 1);
-        const customInput = document.getElementById('custom-book-count');
-        if (customInput) customInput.value = selectedBookCount;
-        document.querySelectorAll('.book-count-pill').forEach(btn => {
-          btn.classList.toggle('selected', Number(btn.getAttribute('data-books')) === selectedBookCount);
-        });
-        const totalPts = selectedBookCount * 3;
-        const previewEl = document.getElementById('book-points-preview');
-        if (previewEl) previewEl.textContent = `+${totalPts} Poin (${selectedBookCount} Buku)`;
-        updateSubmitButtonLabel(totalPts);
-      }
-
-      function handleCustomBookInput(val) {
-        const parsed = Math.max(1, Math.min(20, parseInt(val, 10) || 1));
-        selectedBookCount = parsed;
-        document.querySelectorAll('.book-count-pill').forEach(btn => {
-          btn.classList.toggle('selected', Number(btn.getAttribute('data-books')) === selectedBookCount);
-        });
-        const totalPts = selectedBookCount * 3;
-        const previewEl = document.getElementById('book-points-preview');
-        if (previewEl) previewEl.textContent = `+${totalPts} Poin (${selectedBookCount} Buku)`;
-        updateSubmitButtonLabel(totalPts);
-      }
-
-      function updateSubmitButtonLabel(points) {
-        const labelEl = document.getElementById('submit-btn-label');
-        if (!labelEl) return;
-        labelEl.textContent = points ? `Simpan Absen (+${points} Poin)!` : "Simpan Absen & Ambil Poin!";
       }
 
       function updateStudentDatalist() {
         const datalist = document.getElementById('student-history-list');
         if (!datalist) return;
         const uniqueNames = [...new Set(visits.map(v => v.nama))].sort();
-        datalist.innerHTML = uniqueNames.map(name => `<option value="${escapeHTML(name)}"></option>`).join('');
+        datalist.innerHTML = uniqueNames
+          .map(name => `<option value="${escapeHTML(name)}"></option>`)
+          .join('');
       }
 
       function autoFillStudentClass(typedName) {
@@ -1550,13 +1978,18 @@
         const clean = typedName.trim().toLowerCase();
         const match = visits.find(v => v.nama.toLowerCase() === clean);
         if (match && match.kelas) {
-          selectGrade(getGradeForRombel(match.kelas), true);
+          const grade = getGradeForRombel(match.kelas);
+          selectGrade(grade, true);
           selectRombel(match.kelas, true);
         }
       }
 
+      // -----------------------------------------------------------------------
+      // SUBMIT FORM ABSEN KUNJUNGAN (SIMPAN LOKAL + KIRIM KE GOOGLE SHEETS)
+      // -----------------------------------------------------------------------
       async function handleCheckinSubmit(event) {
         event.preventDefault();
+
         const nameInput = document.getElementById('visitor-name');
         const classInput = document.getElementById('selected-class');
         const purposeInput = document.getElementById('selected-purpose');
@@ -1565,33 +1998,50 @@
         const nama = nameInput.value.trim();
         const kelas = classInput.value.trim();
         const tujuan = purposeInput.value.trim();
-        let catatan = noteInput.value.trim();
+        const catatan = noteInput.value.trim();
 
-        if (!nama) { showToast("Silakan ketik nama lengkapmu terlebih dahulu.", "warning"); nameInput.focus(); return; }
-        if (!kelas) { showToast("Silakan pilih Tingkat dan Rombel Kelasmu terlebih dahulu.", "warning"); return; }
-        if (!tujuan) { showToast("Silakan pilih Kegiatan di perpustakaan.", "warning"); return; }
+        if (!nama) {
+          showToast("Silakan ketik nama lengkapmu terlebih dahulu.", "warning");
+          nameInput.focus();
+          return;
+        }
+        if (!kelas) {
+          showToast("Silakan pilih Tingkat dan Rombel Kelasmu terlebih dahulu.", "warning");
+          return;
+        }
+        if (!tujuan) {
+          showToast("Silakan pilih Kegiatan di perpustakaan untuk mendapatkan poin.", "warning");
+          return;
+        }
 
         const tujuanObj = CONFIG.tujuanList.find(t => t.label === tujuan);
-        const jumlahBuku = (tujuanObj && tujuanObj.perBuku) ? Math.max(1, selectedBookCount) : 1;
-        const poinDidapat = calculatePoints(tujuan, jumlahBuku);
-
-        if (tujuanObj && tujuanObj.perBuku) {
-          const prefixBuku = `[Pinjam ${jumlahBuku} Buku]`;
-          catatan = catatan ? `${prefixBuku} ${catatan}` : prefixBuku;
-        }
+        const jumlahBuku = (tujuanObj && tujuanObj.perBuku)
+          ? Math.min(Math.max(1, parseInt(document.getElementById('visitor-jumlah-buku')?.value, 10) || 1), CONFIG.maksBukuPerPinjam)
+          : 0;
+        const poinDidapat = hitungPoin(tujuan, jumlahBuku);
 
         const now = new Date();
         const waktu = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }).replace(/\./g, ':');
-        const formattedName = nama.replace(/\b\w/g, char => char.toUpperCase());
+        const formattedName = nama.replace(/\s+/g, ' ').replace(/(^|[\s-])(\p{L})/gu, (m, sep, ch) => sep + ch.toUpperCase());
+
+        const dupe = visits.find(v =>
+          v.tanggal === getTodayISO() &&
+          (v.nama || "").toLowerCase() === formattedName.toLowerCase() &&
+          v.kelas === kelas &&
+          v.tujuan === tujuan
+        );
+        if (dupe) {
+          showToast(`${formattedName} sudah absen "${tujuan}" hari ini (pukul ${dupe.waktu}). Poin tidak ditambah dua kali.`, "warning");
+          return;
+        }
 
         const newRecord = {
-          id: `v_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
+          id: makeVisitId(getTodayISO(), formattedName, kelas, tujuan),
           tanggal: getTodayISO(),
           waktu: waktu,
           nama: formattedName,
           kelas: kelas,
           tujuan: tujuan,
-          jumlahBuku: jumlahBuku,
           poin: poinDidapat,
           catatan: catatan
         };
@@ -1599,15 +2049,14 @@
         visits.unshift(newRecord);
         saveVisitsToLocalStorage();
 
+        // Reset input form langsung agar responsif
         nameInput.value = "";
         noteInput.value = "";
         classInput.value = "";
         purposeInput.value = "";
-        selectedBookCount = 1;
-
-        const bookPanel = document.getElementById('book-count-panel');
-        if (bookPanel) bookPanel.classList.add('hidden');
-        updateSubmitButtonLabel(null);
+        document.getElementById('jumlah-buku-wrap')?.classList.add('hidden');
+        const jbReset = document.getElementById('visitor-jumlah-buku');
+        if (jbReset) jbReset.value = 1;
 
         const indicator = document.getElementById('selected-rombel-indicator');
         if (indicator) {
@@ -1623,17 +2072,25 @@
 
         updateStudentDatalist();
         refreshAllViews();
-        showToast(`Hore ${formattedName} (${kelas})! Kamu mendapat +${poinDidapat} Poin!`, "success");
+        showToast(`Hore ${formattedName} (${kelas})! Kamu mendapat +${poinDidapat} Poin${jumlahBuku ? ` (${jumlahBuku} buku)` : ""}!`, "success");
         nameInput.focus();
 
+        // Kirim ke Firebase di latar belakang (antre otomatis saat offline)
         if (CloudSync.isEnabled()) {
-          await CloudSync.pushAction({ action: "add", record: newRecord });
+          const res = await CloudSync.pushAction({ action: "add", record: newRecord });
+          if (res && res.duplicate) {
+            visits = visits.filter(v => v.id !== newRecord.id);
+            saveVisitsToLocalStorage();
+            refreshAllViews();
+            showToast(`${formattedName} sudah tercatat "${tujuan}" hari ini (perangkat lain). Poin tidak ganda.`, "warning");
+          }
         }
       }
 
       function triggerRewardCelebration(studentName, points) {
         const layer = document.getElementById('reward-celebration-layer');
         if (!layer) return;
+
         const banner = document.createElement('div');
         banner.className = "reward-burst fixed top-20 left-1/2 px-5 py-3.5 rounded-3xl bg-gradient-to-r from-emerald-500 via-teal-500 to-amber-400 text-white shadow-2xl border-4 border-white flex items-center gap-3.5";
         banner.innerHTML = `
@@ -1665,6 +2122,9 @@
         setTimeout(() => banner.remove(), 2500);
       }
 
+      // -----------------------------------------------------------------------
+      // EDIT DATA KUNJUNGAN (BISA DIUBAH DARI PERANGKAT MANA SAJA)
+      // -----------------------------------------------------------------------
       function populateEditModalOptions() {
         const classSel = document.getElementById("edit-visit-class");
         if (classSel) {
@@ -1674,31 +2134,35 @@
             </optgroup>
           `).join("");
         }
+
         const purposeSel = document.getElementById("edit-visit-purpose");
         if (purposeSel) {
-          purposeSel.innerHTML = CONFIG.tujuanList.map(t => `<option value="${escapeHTML(t.label)}">${escapeHTML(t.label)} (+${t.poin}${t.perBuku ? '/Buku' : ''})</option>`).join("");
+          purposeSel.innerHTML = CONFIG.tujuanList.map(t => `
+            <option value="${escapeHTML(t.label)}">${escapeHTML(t.label)} (+${t.poin} Poin)</option>
+          `).join("");
+          purposeSel.onchange = toggleEditBooks;
         }
       }
 
-      function toggleEditBookCountField() {
-        const purpose = document.getElementById("edit-visit-purpose")?.value || "";
-        const tujuanObj = CONFIG.tujuanList.find(t => t.label === purpose);
-        const wrap = document.getElementById("edit-book-count-wrap");
-        if (wrap) wrap.classList.toggle("opacity-40", !(tujuanObj && tujuanObj.perBuku));
+      function toggleEditBooks() {
+        const t = CONFIG.tujuanList.find(x => x.label === document.getElementById("edit-visit-purpose").value);
+        document.getElementById("edit-visit-books-wrap").classList.toggle("hidden", !(t && t.perBuku));
       }
 
       function openEditVisitModal(id) {
+        if (!CloudSync.isAdmin()) { requireAdmin(() => openEditVisitModal(id)); return; }
         const record = visits.find(v => v.id === id);
         if (!record) return;
+
         document.getElementById("edit-visit-id").value = record.id;
         document.getElementById("edit-visit-name").value = record.nama;
         document.getElementById("edit-visit-date").value = record.tanggal;
         document.getElementById("edit-visit-class").value = record.kelas;
         document.getElementById("edit-visit-purpose").value = record.tujuan;
-        const inferredBooks = record.tujuan === "Peminjaman Buku" ? Math.max(1, Math.round((record.poin || 3) / 3)) : 1;
-        document.getElementById("edit-visit-books").value = inferredBooks;
         document.getElementById("edit-visit-note").value = record.catatan || "";
-        toggleEditBookCountField();
+        document.getElementById("edit-visit-books").value = jumlahBukuDari(record.tujuan, record.poin) || 1;
+        toggleEditBooks();
+
         const modal = document.getElementById("edit-visit-modal");
         modal.classList.remove("hidden");
         modal.classList.add("flex");
@@ -1717,20 +2181,18 @@
         const tanggal = document.getElementById("edit-visit-date").value;
         const kelas = document.getElementById("edit-visit-class").value;
         const tujuan = document.getElementById("edit-visit-purpose").value;
-        const jmlBuku = Math.max(1, parseInt(document.getElementById("edit-visit-books").value, 10) || 1);
         const catatan = document.getElementById("edit-visit-note").value.trim();
 
         const idx = visits.findIndex(v => v.id === id);
         if (idx === -1) return;
 
-        const poinBaru = calculatePoints(tujuan, jmlBuku);
+        const poinBaru = hitungPoin(tujuan, document.getElementById("edit-visit-books").value);
         const updatedRecord = {
           ...visits[idx],
-          nama: nama.replace(/\b\w/g, char => char.toUpperCase()),
+          nama: nama.replace(/\s+/g, ' ').replace(/(^|[\s-])(\p{L})/gu, (m, sep, ch) => sep + ch.toUpperCase()),
           tanggal,
           kelas,
           tujuan,
-          jumlahBuku: jmlBuku,
           poin: poinBaru,
           catatan
         };
@@ -1747,10 +2209,13 @@
         }
       }
 
+      // -----------------------------------------------------------------------
+      // RENDER PANEL HARI INI & KLASEMEN SINGKAT
+      // -----------------------------------------------------------------------
       function renderTodayOverview() {
         const todayStr = getTodayISO();
         const todayVisits = visits.filter(v => v.tanggal === todayStr);
-        const todayPoints = todayVisits.reduce((sum, v) => sum + calculatePoints(v.tujuan, v.jumlahBuku || 1, v.poin), 0);
+        const todayPoints = todayVisits.reduce((sum, v) => sum + getPointsForPurpose(v.tujuan, v.poin), 0);
 
         document.getElementById('quick-today-visitors').textContent = todayVisits.length;
         document.getElementById('quick-today-points').textContent = `+${todayPoints}`;
@@ -1769,26 +2234,35 @@
             const tObj = CONFIG.tujuanList.find(t => t.label === item.tujuan);
             const ikon = tObj ? tObj.ikon : "📌";
             const badgeClass = tObj ? tObj.warnaBadge : "bg-slate-100 text-slate-800 border-slate-200";
-            const poin = calculatePoints(item.tujuan, item.jumlahBuku || 1, item.poin);
+            const poin = getPointsForPurpose(item.tujuan, item.poin);
 
             return `
               <div class="flex items-center justify-between gap-2 p-2.5 rounded-2xl bg-slate-50 hover:bg-blue-50/60 border border-slate-200/70 transition">
                 <div class="flex items-center gap-2.5 min-w-0">
-                  <span class="w-9 h-9 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-lg shrink-0">${ikon}</span>
+                  <span class="w-9 h-9 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-lg shrink-0">
+                    ${ikon}
+                  </span>
                   <div class="min-w-0">
                     <div class="flex items-center gap-1.5 flex-wrap">
                       <span class="font-extrabold text-slate-800 text-xs sm:text-sm truncate">${escapeHTML(item.nama)}</span>
-                      <span class="px-2 py-0.5 rounded-md bg-indigo-100 text-indigo-700 text-[10px] sm:text-[11px] font-bold shrink-0">${escapeHTML(item.kelas)}</span>
+                      <span class="px-2 py-0.5 rounded-md bg-indigo-100 text-indigo-700 text-[10px] sm:text-[11px] font-bold shrink-0">
+                        ${escapeHTML(item.kelas)}
+                      </span>
                     </div>
                     <div class="text-[11px] text-slate-500 mt-0.5 truncate">
-                      <span>${escapeHTML(item.waktu)}</span> • <span>${escapeHTML(item.tujuan)}</span>
+                      <span>${escapeHTML(item.waktu)}</span> • <span>${escapeHTML(labelTujuan(item))}</span>
                       ${item.catatan ? ` • <em>"${escapeHTML(item.catatan)}"</em>` : ""}
                     </div>
                   </div>
                 </div>
                 <div class="flex items-center gap-1.5 shrink-0">
-                  <span class="px-2 py-1 rounded-xl text-[11px] font-black border ${badgeClass}">+${poin} Poin</span>
-                  <button onclick="App.openEditVisitModal('${item.id}')" title="Ubah data ini" class="p-1.5 rounded-lg text-slate-400 hover:text-blue-600 hover:bg-blue-100/70 transition cursor-pointer">✏️</button>
+                  <span class="px-2 py-1 rounded-xl text-[11px] font-black border ${badgeClass}">
+                    +${poin} Poin
+                  </span>
+                  <button data-id="${escapeHTML(item.id)}" onclick="App.openEditVisitModal(this.dataset.id)" title="Ubah data ini"
+                          class="p-1.5 rounded-lg text-slate-400 hover:text-blue-600 hover:bg-blue-100/70 transition cursor-pointer">
+                    ✏️
+                  </button>
                 </div>
               </div>
             `;
@@ -1799,7 +2273,11 @@
         if (miniBoardEl) {
           const topStudents = computeStudentLeaderboard().slice(0, 3);
           if (topStudents.length === 0) {
-            miniBoardEl.innerHTML = `<div class="col-span-3 text-xs text-amber-800/80 text-center py-1">Belum ada perolehan poin siswa. Ayo mulai absen!</div>`;
+            miniBoardEl.innerHTML = `
+              <div class="col-span-3 text-xs text-amber-800/80 text-center py-1">
+                Belum ada perolehan poin siswa. Ayo mulai absen!
+              </div>
+            `;
           } else {
             const medals = ["🥇", "🥈", "🥉"];
             miniBoardEl.innerHTML = topStudents.map((s, idx) => `
@@ -1815,6 +2293,9 @@
         }
       }
 
+      // -----------------------------------------------------------------------
+      // SPREADSHEET REKAP & FILTER
+      // -----------------------------------------------------------------------
       function populateFilters() {
         const classSelect = document.getElementById('filter-class');
         if (classSelect) {
@@ -1825,10 +2306,11 @@
           `).join('');
           classSelect.innerHTML = `<option value="ALL">Semua Rombel</option>${optGroups}`;
         }
+
         const purposeSelect = document.getElementById('filter-purpose');
         if (purposeSelect) {
           purposeSelect.innerHTML = `<option value="ALL">Semua Kegiatan</option>` +
-            CONFIG.tujuanList.map(t => `<option value="${escapeHTML(t.label)}">${escapeHTML(t.label)} (+${t.poin}${t.perBuku ? '/Buku' : ''})</option>`).join('');
+            CONFIG.tujuanList.map(t => `<option value="${escapeHTML(t.label)}">${escapeHTML(t.label)} (+${t.poin})</option>`).join('');
         }
       }
 
@@ -1868,22 +2350,30 @@
         const emptyState = document.getElementById('spreadsheet-empty-state');
         const filterLabel = document.getElementById('active-filter-label');
         const printSubtitle = document.getElementById('print-subtitle');
+
         if (!tbody) return;
 
         const dateVal = document.getElementById('filter-date')?.value || "";
         const todayStr = getTodayISO();
 
         if (filterLabel) {
-          if (dateVal === todayStr) filterLabel.textContent = `Menampilkan: Hari Ini (${formatDateID(todayStr)})`;
-          else if (dateVal === "") filterLabel.textContent = "Menampilkan: Seluruh Riwayat Kunjungan";
-          else filterLabel.textContent = `Menampilkan: ${formatDateID(dateVal)}`;
+          if (dateVal === todayStr) {
+            filterLabel.textContent = `Menampilkan: Hari Ini (${formatDateID(todayStr)})`;
+          } else if (dateVal === "") {
+            filterLabel.textContent = "Menampilkan: Seluruh Riwayat Kunjungan";
+          } else {
+            filterLabel.textContent = `Menampilkan: ${formatDateID(dateVal)}`;
+          }
         }
+
         if (printSubtitle) {
-          printSubtitle.textContent = dateVal ? `Tanggal: ${formatDateID(dateVal)}` : `Rekap Seluruh Kunjungan & Poin Literasi (Dicetak: ${formatDateID(todayStr)})`;
+          printSubtitle.textContent = dateVal
+            ? `Tanggal: ${formatDateID(dateVal)}`
+            : `Rekap Seluruh Kunjungan & Poin Literasi (Dicetak: ${formatDateID(todayStr)})`;
         }
 
         const filtered = getFilteredVisits();
-        const totalPoints = filtered.reduce((acc, item) => acc + calculatePoints(item.tujuan, item.jumlahBuku || 1, item.poin), 0);
+        const totalPoints = filtered.reduce((acc, item) => acc + getPointsForPurpose(item.tujuan, item.poin), 0);
 
         document.getElementById('sheet-total-visits').textContent = `${filtered.length} Kunjungan`;
         document.getElementById('sheet-total-points').textContent = `⭐ ${totalPoints} Poin`;
@@ -1902,7 +2392,7 @@
           const tujuanObj = CONFIG.tujuanList.find(t => t.label === item.tujuan);
           const badgeClass = tujuanObj ? tujuanObj.warnaBadge : "bg-slate-100 text-slate-800 border-slate-200";
           const ikon = tujuanObj ? tujuanObj.ikon : "📌";
-          const poin = calculatePoints(item.tujuan, item.jumlahBuku || 1, item.poin);
+          const poin = getPointsForPurpose(item.tujuan, item.poin);
 
           return `
             <tr class="transition">
@@ -1911,44 +2401,67 @@
               <td class="py-2 px-3 whitespace-nowrap font-bold text-slate-700 tabular-nums">${escapeHTML(item.waktu)}</td>
               <td class="py-2 px-3 font-extrabold text-slate-800">${escapeHTML(item.nama)}</td>
               <td class="py-2 px-3 whitespace-nowrap">
-                <span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">${escapeHTML(item.kelas)}</span>
+                <span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">
+                  ${escapeHTML(item.kelas)}
+                </span>
               </td>
               <td class="py-2 px-3">
                 <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-xs font-bold border ${badgeClass}">
-                  <span>${ikon}</span><span>${escapeHTML(item.tujuan)}</span>
+                  <span>${ikon}</span>
+                  <span>${escapeHTML(labelTujuan(item))}</span>
                 </span>
               </td>
               <td class="py-2 px-3 text-center whitespace-nowrap">
-                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-black bg-amber-100 text-amber-900 border border-amber-300">+${poin} Poin</span>
+                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-black bg-amber-100 text-amber-900 border border-amber-300">
+                  +${poin} Poin
+                </span>
               </td>
               <td class="py-2 px-3 text-slate-600 text-xs">${item.catatan ? escapeHTML(item.catatan) : "-"}</td>
               <td class="py-2 px-2 text-center whitespace-nowrap no-print">
-                <button onclick="App.openEditVisitModal('${item.id}')" title="Ubah baris ini" class="p-1 rounded-lg text-slate-500 hover:text-blue-600 hover:bg-blue-50 transition cursor-pointer">✏️</button>
-                <button onclick="App.confirmDeleteVisit('${item.id}', '${escapeHTML(item.nama)}')" title="Hapus baris ini" class="p-1 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer">🗑️</button>
+                <button data-id="${escapeHTML(item.id)}" onclick="App.openEditVisitModal(this.dataset.id)"
+                        title="Ubah baris ini"
+                        class="p-1 rounded-lg text-slate-500 hover:text-blue-600 hover:bg-blue-50 transition cursor-pointer">
+                  ✏️
+                </button>
+                <button data-id="${escapeHTML(item.id)}" data-nama="${escapeHTML(item.nama)}" onclick="App.confirmDeleteVisit(this.dataset.id, this.dataset.nama)"
+                        title="Hapus baris ini"
+                        class="p-1 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer">
+                  🗑️
+                </button>
               </td>
             </tr>
           `;
         }).join('');
       }
 
+      // -----------------------------------------------------------------------
+      // KLASEMEN & GRAFIK STATISTIK
+      // -----------------------------------------------------------------------
       function computeStudentLeaderboard() {
         const studentMap = {};
         visits.forEach(v => {
           const klsLower = (v.kelas || "").toLowerCase();
           if (klsLower.includes("guru") || klsLower.includes("tamu")) return;
+
           const key = `${v.nama.toLowerCase()}|${v.kelas}`;
-          if (!studentMap[key]) studentMap[key] = { nama: v.nama, kelas: v.kelas, kunjungan: 0, totalPoin: 0 };
+          if (!studentMap[key]) {
+            studentMap[key] = { nama: v.nama, kelas: v.kelas, kunjungan: 0, totalPoin: 0 };
+          }
           studentMap[key].kunjungan += 1;
-          studentMap[key].totalPoin += calculatePoints(v.tujuan, v.jumlahBuku || 1, v.poin);
+          studentMap[key].totalPoin += getPointsForPurpose(v.tujuan, v.poin);
         });
-        return Object.values(studentMap).sort((a, b) => b.totalPoin !== a.totalPoin ? b.totalPoin - a.totalPoin : b.kunjungan - a.kunjungan);
+
+        return Object.values(studentMap).sort((a, b) => {
+          if (b.totalPoin !== a.totalPoin) return b.totalPoin - a.totalPoin;
+          return b.kunjungan - a.kunjungan;
+        });
       }
 
       function renderStatistics() {
         const todayStr = getTodayISO();
         const todayVisits = visits.filter(v => v.tanggal === todayStr);
-        const todayPoints = todayVisits.reduce((s, v) => s + calculatePoints(v.tujuan, v.jumlahBuku || 1, v.poin), 0);
-        const totalPointsAll = visits.reduce((s, v) => s + calculatePoints(v.tujuan, v.jumlahBuku || 1, v.poin), 0);
+        const todayPoints = todayVisits.reduce((s, v) => s + getPointsForPurpose(v.tujuan, v.poin), 0);
+        const totalPointsAll = visits.reduce((s, v) => s + getPointsForPurpose(v.tujuan, v.poin), 0);
 
         document.getElementById('stat-today').textContent = todayVisits.length;
         document.getElementById('stat-today-pts').textContent = `+${todayPoints} Poin hari ini`;
@@ -1959,12 +2472,18 @@
         visits.forEach(v => {
           if (!rombelStats[v.kelas]) rombelStats[v.kelas] = { count: 0, points: 0 };
           rombelStats[v.kelas].count += 1;
-          rombelStats[v.kelas].points += calculatePoints(v.tujuan, v.jumlahBuku || 1, v.poin);
+          rombelStats[v.kelas].points += getPointsForPurpose(v.tujuan, v.poin);
         });
 
-        let topRombel = "-", topRombelCount = 0, topRombelPts = 0;
+        let topRombel = "-";
+        let topRombelCount = 0;
+        let topRombelPts = 0;
         Object.entries(rombelStats).forEach(([rmb, obj]) => {
-          if (obj.count > topRombelCount) { topRombelCount = obj.count; topRombelPts = obj.points; topRombel = rmb; }
+          if (obj.count > topRombelCount) {
+            topRombelCount = obj.count;
+            topRombelPts = obj.points;
+            topRombel = rmb;
+          }
         });
         document.getElementById('stat-top-class').textContent = topRombelCount > 0 ? topRombel : "-";
         document.getElementById('stat-top-class-count').textContent = `${topRombelCount} kunjungan (${topRombelPts} poin)`;
@@ -1987,10 +2506,11 @@
             return {
               label: g.tingkat,
               count: matching.length,
-              points: matching.reduce((s, v) => s + calculatePoints(v.tujuan, v.jumlahBuku || 1, v.poin), 0)
+              points: matching.reduce((s, v) => s + getPointsForPurpose(v.tujuan, v.poin), 0)
             };
           });
           const maxGradeCount = Math.max(...gradeTotals.map(g => g.count), 1);
+
           chartGradeEl.innerHTML = gradeTotals.map(g => {
             const pct = Math.round((g.count / maxGradeCount) * 100);
             return `
@@ -2010,22 +2530,32 @@
         const chartPurposeEl = document.getElementById('chart-by-purpose');
         if (chartPurposeEl) {
           const totalVisits = visits.length || 1;
-          const colors = ["from-sky-400 to-blue-500", "from-emerald-400 to-teal-600", "from-amber-400 to-orange-500"];
+          const colors = [
+            "from-sky-400 to-blue-500",
+            "from-emerald-400 to-teal-600",
+            "from-amber-400 to-orange-500"
+          ];
           chartPurposeEl.innerHTML = CONFIG.tujuanList.map((tObj, idx) => {
             const matching = visits.filter(v => v.tujuan === tObj.label);
             const count = matching.length;
-            const pts = matching.reduce((s, v) => s + calculatePoints(v.tujuan, v.jumlahBuku || 1, v.poin), 0);
+            const pts = matching.reduce((s, v) => s + getPointsForPurpose(v.tujuan, v.poin), 0);
             const pct = visits.length > 0 ? Math.round((count / totalVisits) * 100) : 0;
+
             return `
               <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/70">
                 <div class="flex items-center justify-between text-[11px] font-bold mb-1">
-                  <span class="text-slate-800 flex items-center gap-1 truncate"><span>${tObj.ikon}</span><span class="truncate">${escapeHTML(tObj.label)}</span></span>
+                  <span class="text-slate-800 flex items-center gap-1 truncate">
+                    <span>${tObj.ikon}</span>
+                    <span class="truncate">${escapeHTML(tObj.label)}</span>
+                  </span>
                   <span class="text-slate-700 shrink-0">${count}x (${pct}%)</span>
                 </div>
                 <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
                   <div class="bar-fill h-full bg-gradient-to-r ${colors[idx % colors.length]} rounded-full" style="width: ${pct}%"></div>
                 </div>
-                <div class="text-[10px] font-bold text-amber-700 mt-1 text-right">Total ⭐ ${pts} Poin (+${tObj.poin}${tObj.perBuku ? '/buku' : '/absen'})</div>
+                <div class="text-[10px] font-bold text-amber-700 mt-1 text-right">
+                  Total ⭐ ${pts} Poin (+${tObj.poin}/absen)
+                </div>
               </div>
             `;
           }).join('');
@@ -2035,19 +2565,27 @@
         if (topReadersEl) {
           const topList = leaderboard.slice(0, 10);
           if (topList.length === 0) {
-            topReadersEl.innerHTML = `<div class="text-xs text-amber-800/80 bg-white/70 rounded-2xl p-4 text-center">Belum ada data poin siswa.</div>`;
+            topReadersEl.innerHTML = `
+              <div class="text-xs text-amber-800/80 bg-white/70 rounded-2xl p-4 text-center">
+                Belum ada data poin siswa. Isi absen untuk melihat peringkat Bintang Literasi!
+              </div>
+            `;
           } else {
             const medals = ["🥇", "🥈", "🥉", "4", "5", "6", "7", "8", "9", "10"];
             topReadersEl.innerHTML = topList.map((s, idx) => `
               <div class="flex items-center justify-between bg-white/95 px-3 py-2 rounded-2xl border border-amber-200/80 shadow-2xs">
                 <div class="flex items-center gap-2 min-w-0">
-                  <span class="w-6 h-6 rounded-lg ${idx < 3 ? 'bg-amber-100 text-sm' : 'bg-slate-100 text-[11px] font-black text-slate-600'} flex items-center justify-center shrink-0">${medals[idx]}</span>
+                  <span class="w-6 h-6 rounded-lg ${idx < 3 ? 'bg-amber-100 text-sm' : 'bg-slate-100 text-[11px] font-black text-slate-600'} flex items-center justify-center shrink-0">
+                    ${medals[idx]}
+                  </span>
                   <div class="truncate">
                     <div class="text-xs font-extrabold text-slate-800 truncate">${escapeHTML(s.nama)}</div>
                     <div class="text-[10px] font-medium text-slate-500 truncate">${escapeHTML(s.kelas)} • ${s.kunjungan}x</div>
                   </div>
                 </div>
-                <span class="px-2 py-0.5 rounded-lg bg-amber-400/25 border border-amber-300 text-amber-950 text-[11px] font-black shrink-0">⭐ ${s.totalPoin}</span>
+                <span class="px-2 py-0.5 rounded-lg bg-amber-400/25 border border-amber-300 text-amber-950 text-[11px] font-black shrink-0">
+                  ⭐ ${s.totalPoin}
+                </span>
               </div>
             `).join('');
           }
@@ -2057,27 +2595,47 @@
       function renderDailyTrendChart() {
         const container = document.getElementById('chart-daily-trend');
         if (!container) return;
+
         const days = [];
         for (let i = 13; i >= 0; i--) {
           const iso = getPastDateISO(i);
           const dayVisits = visits.filter(v => v.tanggal === iso);
-          const dayPoints = dayVisits.reduce((s, v) => s + calculatePoints(v.tujuan, v.jumlahBuku || 1, v.poin), 0);
-          days.push({ iso, label: formatShortDateID(iso), fullDate: formatDateID(iso), count: dayVisits.length, points: dayPoints, isToday: i === 0 });
+          const dayPoints = dayVisits.reduce((s, v) => s + getPointsForPurpose(v.tujuan, v.poin), 0);
+          days.push({
+            iso,
+            label: formatShortDateID(iso),
+            fullDate: formatDateID(iso),
+            count: dayVisits.length,
+            points: dayPoints,
+            isToday: i === 0
+          });
         }
+
         const maxCount = Math.max(...days.map(d => d.count), 1);
 
         container.innerHTML = `
           <div class="min-w-[600px] h-full min-h-[145px] grid gap-1.5 items-end pt-5 px-2 bg-slate-50/80 rounded-2xl border border-slate-100" style="grid-template-columns: repeat(14, minmax(0, 1fr));">
             ${days.map(d => {
               const heightPct = d.count > 0 ? Math.max(Math.round((d.count / maxCount) * 100), 12) : 5;
-              const barColor = d.isToday ? "from-emerald-400 to-teal-600 ring-2 ring-emerald-300" : d.count > 0 ? "from-blue-400 to-indigo-600 hover:from-amber-400 hover:to-orange-500" : "from-slate-200 to-slate-300";
+              const barColor = d.isToday
+                ? "from-emerald-400 to-teal-600 ring-2 ring-emerald-300"
+                : d.count > 0
+                  ? "from-blue-400 to-indigo-600 hover:from-amber-400 hover:to-orange-500"
+                  : "from-slate-200 to-slate-300";
+
               return `
                 <div class="flex flex-col items-center h-full justify-end group cursor-pointer"
                      onmouseenter="App.updateTrendInfo('${escapeHTML(d.fullDate)}', ${d.count}, ${d.points})"
                      onclick="App.updateTrendInfo('${escapeHTML(d.fullDate)}', ${d.count}, ${d.points})">
-                  <span class="text-[10px] font-black ${d.count > 0 ? 'text-slate-700' : 'text-slate-400'} mb-0.5">${d.count}</span>
-                  <div class="w-full max-w-[26px] rounded-t-lg bg-gradient-to-t ${barColor} bar-fill transition-all" style="height: ${heightPct}%;"></div>
-                  <span class="text-[9px] font-bold mt-1.5 pb-1 ${d.isToday ? 'text-emerald-700 underline' : 'text-slate-500'} whitespace-nowrap">${d.isToday ? 'Hari Ini' : d.label}</span>
+                  <span class="text-[10px] font-black ${d.count > 0 ? 'text-slate-700' : 'text-slate-400'} mb-0.5">
+                    ${d.count}
+                  </span>
+                  <div class="w-full max-w-[26px] rounded-t-lg bg-gradient-to-t ${barColor} bar-fill transition-all"
+                       style="height: ${heightPct}%;">
+                  </div>
+                  <span class="text-[9px] font-bold mt-1.5 pb-1 ${d.isToday ? 'text-emerald-700 underline' : 'text-slate-500'} whitespace-nowrap">
+                    ${d.isToday ? 'Hari Ini' : d.label}
+                  </span>
                 </div>
               `;
             }).join('')}
@@ -2087,13 +2645,19 @@
 
       function updateTrendInfo(fullDate, count, points) {
         const infoEl = document.getElementById('trend-hover-info');
-        if (infoEl) infoEl.innerHTML = `📅 ${escapeHTML(fullDate)}: <strong>${count} Pengunjung</strong> (⭐ ${points} Poin)`;
+        if (infoEl) {
+          infoEl.innerHTML = `📅 ${escapeHTML(fullDate)}: <strong>${count} Pengunjung</strong> (⭐ ${points} Poin)`;
+        }
       }
 
+      // -----------------------------------------------------------------------
+      // HAPUS & REFRESH
+      // -----------------------------------------------------------------------
       function confirmDeleteVisit(id, nama) {
+        if (!CloudSync.isAdmin()) { requireAdmin(() => confirmDeleteVisit(id, nama)); return; }
         openModal({
           title: "Hapus Catatan Kunjungan?",
-          message: `Apakah Anda yakin ingin menghapus data absen atas nama "${nama}"?`,
+          message: `Apakah Anda yakin ingin menghapus data absen atas nama "${nama}"? Perubahan akan tersinkron ke semua perangkat.`,
           icon: "🗑️",
           confirmText: "Ya, Hapus",
           confirmColor: "bg-rose-600 hover:bg-rose-700",
@@ -2103,7 +2667,10 @@
             updateStudentDatalist();
             refreshAllViews();
             showToast("Catatan kunjungan berhasil dihapus.", "info");
-            if (CloudSync.isEnabled()) await CloudSync.pushAction({ action: "delete", id });
+
+            if (CloudSync.isEnabled()) {
+              await CloudSync.pushAction({ action: "delete", id });
+            }
           }
         });
       }
@@ -2111,7 +2678,7 @@
       function refreshAllViews() {
         const todayStr = getTodayISO();
         const todayCount = visits.filter(v => v.tanggal === todayStr).length;
-        const totalPointsAll = visits.reduce((s, v) => s + calculatePoints(v.tujuan, v.jumlahBuku || 1, v.poin), 0);
+        const totalPointsAll = visits.reduce((s, v) => s + getPointsForPurpose(v.tujuan, v.poin), 0);
 
         const badgeToday = document.getElementById('badge-today-count');
         const totalRecords = document.getElementById('total-records-count');
@@ -2126,101 +2693,182 @@
         renderStatistics();
       }
 
+      // -----------------------------------------------------------------------
+      // EKSPOR CSV & CETAK
+      // -----------------------------------------------------------------------
       function exportToCSV() {
-        if (visits.length === 0) { showToast("Belum ada data kunjungan untuk diunduh.", "warning"); return; }
-        const headers = ["No", "Tanggal", "Waktu", "Nama Pengunjung", "Rombel Kelas", "Aktivitas / Tujuan", "Poin Reward", "Catatan / Judul Buku"];
+        if (!CloudSync.isAdmin()) { requireAdmin(exportToCSV); return; }
+        if (visits.length === 0) {
+          showToast("Belum ada data kunjungan untuk diunduh.", "warning");
+          return;
+        }
+
+        const headers = ["No", "Tanggal", "Waktu", "Nama Pengunjung", "Rombel Kelas", "Aktivitas / Tujuan", "Poin Reward", "Jumlah Buku", "Catatan / Judul Buku"];
         const rows = visits.map((v, idx) => {
-          const poin = calculatePoints(v.tujuan, v.jumlahBuku || 1, v.poin);
-          return [idx + 1, v.tanggal, v.waktu, `"${(v.nama || "").replace(/"/g, '""')}"`, `"${(v.kelas || "").replace(/"/g, '""')}"`, `"${(v.tujuan || "").replace(/"/g, '""')}"`, poin, `"${(v.catatan || "-").replace(/"/g, '""')}"`];
+          const poin = getPointsForPurpose(v.tujuan, v.poin);
+          return [
+            idx + 1,
+            v.tanggal,
+            v.waktu,
+            `"${(v.nama || "").replace(/"/g, '""')}"`,
+            `"${(v.kelas || "").replace(/"/g, '""')}"`,
+            `"${(v.tujuan || "").replace(/"/g, '""')}"`,
+            poin,
+            jumlahBukuDari(v.tujuan, poin) || "",
+            `"${(v.catatan || "-").replace(/"/g, '""')}"`
+          ];
         });
-        const totalPoints = visits.reduce((s, v) => s + calculatePoints(v.tujuan, v.jumlahBuku || 1, v.poin), 0);
-        rows.push(["", "", "", "", "", "TOTAL KESELURUHAN", totalPoints, `${visits.length} Kunjungan`]);
+
+        const totalPoints = visits.reduce((s, v) => s + getPointsForPurpose(v.tujuan, v.poin), 0);
+        rows.push(["", "", "", "", "", "TOTAL KESELURUHAN", totalPoints, visits.reduce((s, v) => s + jumlahBukuDari(v.tujuan, getPointsForPurpose(v.tujuan, v.poin)), 0), `${visits.length} Kunjungan`]);
 
         const csvContent = "\uFEFF" + [headers.join(","), ...rows.map(r => r.join(","))].join("\n");
         const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
         const url = URL.createObjectURL(blob);
+
         const link = document.createElement("a");
-        const fileName = `Rekap_Perpustakaan_SD_Muda_Tusida_${getTodayISO()}.csv`;
+        const fileName = `Rekap_Perpustakaan_Arunika_SDKreatif_Muh2_${getTodayISO()}.csv`;
         link.setAttribute("href", url);
         link.setAttribute("download", fileName);
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
         URL.revokeObjectURL(url);
+
         showToast(`Berhasil mengunduh ${fileName}!`, "success");
       }
 
       function printVisitorTable() {
-        switchTab('tab-spreadsheet');
-        setTimeout(() => window.print(), 150);
+        requireAdmin(() => {
+          doSwitchTab('tab-spreadsheet');
+          setTimeout(() => window.print(), 150);
+        });
       }
 
+      // -----------------------------------------------------------------------
+      // DATA DEMO & RESET
+      // -----------------------------------------------------------------------
       async function seedDemoData() {
+        if (!CloudSync.isAdmin()) { requireAdmin(seedDemoData); return; }
         const samplePool = [
-          { nama: "Alya Putri Ramadhani", kelas: "Kelas 4 Biola", tujuan: "Peminjaman Buku", poin: 6, catatan: "[Pinjam 2 Buku] Ensiklopedia Hewan & Atlas" },
+          { nama: "Alya Putri Ramadhani", kelas: "Kelas 4 Biola", tujuan: "Peminjaman Buku", poin: 3, catatan: "Ensiklopedia Hewan Laut" },
           { nama: "Bima Sakti Nugroho", kelas: "Kelas 5 Abu Bakar", tujuan: "Berkunjung dan Membaca Buku", poin: 2, catatan: "Petualangan Laskar Pelangi" },
           { nama: "Citra Kirana Dewi", kelas: "Kelas 2 Sunflower", tujuan: "Bermain", poin: 1, catatan: "Puzzle Peta Indonesia" },
-          { nama: "Dimas Pratama", kelas: "Kelas 6 Andromeda", tujuan: "Peminjaman Buku", poin: 9, catatan: "[Pinjam 3 Buku] Seri Sains & Tata Surya" }
+          { nama: "Dimas Pratama", kelas: "Kelas 6 Andromeda", tujuan: "Peminjaman Buku", poin: 6, catatan: "Atlas Dunia & Tata Surya (2 buku)" },
+          { nama: "Eka Saputra", kelas: "Kelas 3 Jellyfish", tujuan: "Berkunjung dan Membaca Buku", poin: 2, catatan: "Komik Sains Anak" },
+          { nama: "Farhan Maulana", kelas: "Kelas 1 Apple", tujuan: "Bermain", poin: 1, catatan: "Kartu Huruf Bergambar" },
+          { nama: "Gita Cahyani", kelas: "Kelas 4 Angklung", tujuan: "Peminjaman Buku", poin: 3, catatan: "Cerita Rakyat Nusantara" },
+          { nama: "Hafiz Ramadhan", kelas: "Kelas 5 Umar Bin Khattab", tujuan: "Berkunjung dan Membaca Buku", poin: 2, catatan: "Majalah Sains Anak" },
+          { nama: "Nadia Azzahra", kelas: "Kelas 6 Bima Sakti", tujuan: "Peminjaman Buku", poin: 3, catatan: "Biografi Tokoh Bangsa" },
+          { nama: "Rafi Alfarizi", kelas: "Kelas 1 Strawberry", tujuan: "Berkunjung dan Membaca Buku", poin: 2, catatan: "Dongeng Nusantara" }
         ];
-        const demoRecords = samplePool.map((template, j) => ({
-          id: `demo_${Date.now()}_${j}`,
-          tanggal: getTodayISO(),
-          waktu: `08:${String(15 + j * 10).padStart(2, '0')}`,
-          nama: template.nama,
-          kelas: template.kelas,
-          tujuan: template.tujuan,
-          poin: template.poin,
-          catatan: template.catatan
-        }));
+
+        const demoRecords = [];
+        for (let dayOffset = 0; dayOffset < 7; dayOffset++) {
+          const dateStr = getPastDateISO(dayOffset);
+          const countForDay = dayOffset === 0 ? 4 : 2;
+          for (let j = 0; j < countForDay; j++) {
+            const template = samplePool[(dayOffset * 2 + j) % samplePool.length];
+            demoRecords.push({
+              id: `demo_${Date.now()}_${dayOffset}_${j}`,
+              tanggal: dateStr,
+              waktu: `0${8 + (j % 3)}:${String(10 + (j * 13) % 45).padStart(2, '0')}`,
+              nama: template.nama,
+              kelas: template.kelas,
+              tujuan: template.tujuan,
+              poin: template.poin,
+              catatan: template.catatan
+            });
+          }
+        }
+
         visits = [...demoRecords, ...visits];
         saveVisitsToLocalStorage();
         updateStudentDatalist();
+        setFilterAllDates();
         refreshAllViews();
         SoundFX.playSuccessFanfare(3);
         showToast("Data contoh berhasil ditambahkan!", "success");
-        if (CloudSync.isEnabled()) await CloudSync.pushAction({ action: "bulkAdd", records: demoRecords });
+
+        if (CloudSync.isEnabled()) {
+          await CloudSync.pushAction({ action: "bulkAdd", records: demoRecords });
+        }
       }
 
       function confirmClearAllData() {
-        if (visits.length === 0) { showToast("Data sudah kosong.", "info"); return; }
+        if (!CloudSync.isAdmin()) { requireAdmin(confirmClearAllData); return; }
+        if (visits.length === 0) {
+          showToast("Data sudah kosong, tidak ada yang perlu dihapus.", "info");
+          return;
+        }
+
         openModal({
-          title: "Hapus Permanen Semua Data?",
-          message: `Terdapat ${visits.length} baris kunjungan. Semua data akan dikosongkan.`,
-          icon: "🚨",
-          confirmText: "Ya, Kosongkan Semua",
-          confirmColor: "bg-rose-600 hover:bg-rose-700",
-          onConfirm: async () => {
-            visits = [];
-            saveVisitsToLocalStorage();
-            updateStudentDatalist();
-            refreshAllViews();
-            showToast("Seluruh data kunjungan berhasil dikosongkan.", "info");
-            if (CloudSync.isEnabled()) await CloudSync.pushAction({ action: "clearAll" });
+          title: "Konfirmasi Hapus Semua Data (1/2)",
+          message: `Terdapat ${visits.length} baris kunjungan tersimpan. Sebaiknya unduh file CSV terlebih dahulu sebelum menghapus seluruh data.`,
+          icon: "⚠️",
+          confirmText: "Lanjutkan",
+          confirmColor: "bg-amber-600 hover:bg-amber-700",
+          onConfirm: () => {
+            setTimeout(() => {
+              openModal({
+                title: "Hapus Permanen Semua Data? (2/2)",
+                message: "Tindakan ini akan mengosongkan seluruh riwayat kunjungan (termasuk di Firebase jika terhubung).",
+                icon: "🚨",
+                confirmText: "Ya, Kosongkan Semua",
+                confirmColor: "bg-rose-600 hover:bg-rose-700",
+                onConfirm: async () => {
+                  visits = [];
+                  saveVisitsToLocalStorage();
+                  updateStudentDatalist();
+                  refreshAllViews();
+                  showToast("Seluruh data kunjungan berhasil dikosongkan.", "info");
+
+                  if (CloudSync.isEnabled()) {
+                    await CloudSync.pushAction({ action: "clearAll" });
+                  }
+                }
+              });
+            }, 200);
           }
         });
       }
 
-      function openModal({ title, message, icon = "ℹ️", showInput = false, defaultValue = "", confirmText = "Ya", confirmColor = "bg-blue-600 hover:bg-blue-700", onConfirm }) {
+      // -----------------------------------------------------------------------
+      // MODAL & TOAST NOTIFIKASI
+      // -----------------------------------------------------------------------
+      function openModal({ title, message, icon = "ℹ️", showInput = false, inputType = "text", defaultValue = "", confirmText = "Ya", confirmColor = "bg-blue-600 hover:bg-blue-700", onConfirm }) {
         const modal = document.getElementById('custom-modal');
-        document.getElementById('modal-title').textContent = title;
-        document.getElementById('modal-message').textContent = message;
-        document.getElementById('modal-icon').textContent = icon;
+        const titleEl = document.getElementById('modal-title');
+        const msgEl = document.getElementById('modal-message');
+        const iconEl = document.getElementById('modal-icon');
+        const inputWrap = document.getElementById('modal-input-wrapper');
+        const inputEl = document.getElementById('modal-input');
         const confirmBtn = document.getElementById('modal-confirm-btn');
+
+        titleEl.textContent = title;
+        msgEl.textContent = message;
+        iconEl.textContent = icon;
         confirmBtn.textContent = confirmText;
         confirmBtn.className = `px-5 py-2.5 rounded-xl text-white text-sm font-bold shadow-sm transition cursor-pointer ${confirmColor}`;
 
-        const inputWrap = document.getElementById('modal-input-wrapper');
-        const inputEl = document.getElementById('modal-input');
-        if (showInput) { inputWrap.classList.remove('hidden'); inputEl.value = defaultValue; }
-        else inputWrap.classList.add('hidden');
+        if (showInput) {
+          inputWrap.classList.remove('hidden');
+          inputEl.type = inputType;
+          inputEl.value = defaultValue;
+        } else {
+          inputWrap.classList.add('hidden');
+        }
 
         confirmBtn.onclick = () => {
           const val = showInput ? inputEl.value : null;
           closeModal();
           if (typeof onConfirm === 'function') onConfirm(val);
         };
+
         modal.classList.remove('hidden');
         modal.classList.add('flex');
+
+        if (showInput) setTimeout(() => inputEl.focus(), 50);
       }
 
       function closeModal() {
@@ -2232,6 +2880,7 @@
       function showToast(message, type = "success") {
         const container = document.getElementById('toast-container');
         if (!container) return;
+
         const styles = {
           success: "bg-emerald-600 text-white border-emerald-500",
           warning: "bg-amber-500 text-white border-amber-400",
@@ -2239,11 +2888,14 @@
           info: "bg-slate-800 text-white border-slate-700"
         };
         const icons = { success: "✅", warning: "⚠️", error: "❌", info: "ℹ️" };
+
         const toast = document.createElement('div');
         toast.className = `flex items-center gap-2 px-4 py-2.5 rounded-2xl shadow-xl border text-xs sm:text-sm font-bold transition-all duration-300 transform translate-y-2 opacity-0 ${styles[type] || styles.info}`;
         toast.innerHTML = `<span class="text-base">${icons[type] || "ℹ️"}</span><span>${escapeHTML(message)}</span>`;
+
         container.appendChild(toast);
         requestAnimationFrame(() => toast.classList.remove('translate-y-2', 'opacity-0'));
+
         setTimeout(() => {
           toast.classList.add('opacity-0', 'translate-y-2');
           setTimeout(() => toast.remove(), 300);
@@ -2251,17 +2903,40 @@
       }
 
       return {
-        init, syncNow, saveCloudUrl, disconnectCloud, copyMagicShareLink, switchTab,
-        editLibraryName, saveLibraryNameFromSettings, toggleSound, selectGrade, selectRombel,
-        selectPurpose, selectBookCount, handleCustomBookInput, autoFillStudentClass,
-        handleCheckinSubmit, openEditVisitModal, closeEditModal, toggleEditBookCountField,
-        handleEditVisitSubmit, renderSpreadsheetTable, setFilterToday, setFilterAllDates,
-        confirmDeleteVisit, updateTrendInfo, exportToCSV, printVisitorTable,
-        seedDemoData, confirmClearAllData, closeModal
+        init,
+        syncNow,
+        adminSignOut,
+        addAdminAccount,
+        removeAdminAccount,
+        switchTab,
+        editLibraryName,
+        saveLibraryNameFromSettings,
+        toggleSound,
+        selectGrade,
+        selectRombel,
+        selectPurpose,
+        ubahJumlahBuku,
+        autoFillStudentClass,
+        handleCheckinSubmit,
+        openEditVisitModal,
+        closeEditModal,
+        handleEditVisitSubmit,
+        renderSpreadsheetTable,
+        setFilterToday,
+        setFilterAllDates,
+        confirmDeleteVisit,
+        updateTrendInfo,
+        exportToCSV,
+        printVisitorTable,
+        seedDemoData,
+        confirmClearAllData,
+        closeModal
       };
     })();
 
-    window.addEventListener('DOMContentLoaded', () => App.init());
+    window.addEventListener('DOMContentLoaded', () => {
+      App.init();
+    });
   </script>
 </body>
 </html>
