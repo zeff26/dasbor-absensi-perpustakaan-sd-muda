@@ -1143,6 +1143,8 @@
 
       // Peminjaman dihitung per buku (poin x jumlah buku), maksimal per sekali pinjam
       maksBukuPerPinjam: 10,
+      // Perangkat tanpa login menyinkronkan data N hari terakhir; admin (login) membaca seluruh riwayat
+      hariSinkronPublik: 14,
       namaCopyright: "Perpustakaan SD Muda Tusida",
 
       tujuanList: [
@@ -1328,7 +1330,7 @@
      */
     const CloudSync = (() => {
       let db = null, auth = null, admin = false, user = null;
-      let unsubVisits = null, handlers = {}, verifying = null, idleTimer = null;
+      let unsubVisits = null, unsubPublic = null, handlers = {}, verifying = null, idleTimer = null;
       const byId = (id) => document.getElementById(id);
 
       function isEnabled() { return Boolean(CONFIG.firebase && CONFIG.firebase.apiKey); }
@@ -1364,6 +1366,7 @@
         db.doc("settings/main").onSnapshot((s) => {
           if (s.exists && s.data().libraryTitle && handlers.onTitle) handlers.onTitle(String(s.data().libraryTitle));
         }, () => {});
+        startPublicVisits(); // sinkron data tanpa perlu login
         auth.onAuthStateChanged((u) => verify(u));
         ["pointerdown", "keydown"].forEach((ev) => document.addEventListener(ev, resetIdle, { passive: true }));
         setStatus("online");
@@ -1388,13 +1391,36 @@
             await auth.signOut();
             return;
           }
+          stopPublicVisits();
           unsubVisits = db.collection("visits").onSnapshot(
             (snap) => { if (handlers.onVisits) handlers.onVisits(snap.docs.map((d) => d.data())); setStatus("online"); },
             (err) => setStatus("error", "Status: Gagal membaca data (" + (err.code || err.message) + ").")
           );
           resetIdle();
         }
+        if (!admin) startPublicVisits();
         if (handlers.onAdminChange) handlers.onAdminChange(admin);
+      }
+
+      function isoDaysAgo(n) {
+        const d = new Date();
+        d.setDate(d.getDate() - n);
+        const p2 = (x) => String(x).padStart(2, "0");
+        return `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`;
+      }
+
+      // Pembacaan tanpa login: hanya N hari terakhir (hemat kuota dan waktu muat)
+      function startPublicVisits() {
+        if (unsubPublic || admin || !db) return;
+        const cutoff = isoDaysAgo(CONFIG.hariSinkronPublik || 14);
+        unsubPublic = db.collection("visits").where("tanggal", ">=", cutoff).onSnapshot(
+          (snap) => { if (!admin && handlers.onVisits) handlers.onVisits(snap.docs.map((d) => d.data())); setStatus("online"); },
+          (err) => setStatus("error", "Status: Gagal membaca data (" + (err.code || err.message) + "). Pastikan aturan Firestore sudah diperbarui (izin baca publik).")
+        );
+      }
+
+      function stopPublicVisits() {
+        if (unsubPublic) { unsubPublic(); unsubPublic = null; }
       }
 
       async function signIn() {
@@ -1609,7 +1635,7 @@
       }
 
       function saveVisitsToLocalStorage() {
-        if (adminLive) return; // data cloud tidak disimpan di browser
+        if (CloudSync.isEnabled()) return; // data cloud disimpan oleh cache Firestore, bukan localStorage
         try {
           localStorage.setItem(CONFIG.storageKeyData, JSON.stringify(visits));
         } catch (err) {}
@@ -1653,7 +1679,7 @@
       function onAdminChange(isAdminNow) {
         adminLive = isAdminNow;
         if (!isAdminNow) {
-          visits = deviceVisits;
+          visits = CloudSync.isEnabled() ? [] : deviceVisits; // data lengkap dibuang; data publik menyusul otomatis
           updateStudentDatalist();
           refreshAllViews();
           const adminTabActive = ['tab-spreadsheet', 'tab-stats', 'tab-settings']
